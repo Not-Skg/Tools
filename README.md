@@ -5,7 +5,7 @@ Mes retours d'expérience et cheatsheets sont dans [Notes](https://github.com/No
 
 | Outil | Description | Plateforme | Version |
 |---|---|---|---|
-| <img src="uatu/extension/icons/icon-32.png" width="20" alt=""> [Uatu](uatu/) | Extension Safari pour les challenges OSINT : métadonnées d'images, vidéos et documents, recherche inversée (Google Lens, Bing, Yandex), analyse de site (commentaires cachés, DNS, fichiers du site, captures). | macOS (puce Apple), Safari | [v0.1.0](https://github.com/Not-Skg/Tools/releases/tag/uatu-v0.1.0) |
+| <img src="uatu/extension/icons/icon-32.png" width="50" alt=""> [Uatu](uatu/) | Extension Safari pour les challenges OSINT : métadonnées d'images, vidéos et documents, recherche inversée (Google Lens, Bing, Yandex), analyse de site (commentaires cachés, DNS, fichiers du site, captures). | macOS (puce Apple), Safari | [v0.1.0](https://github.com/Not-Skg/Tools/releases/tag/uatu-v0.1.0) |
 
 ## Organisation
 
