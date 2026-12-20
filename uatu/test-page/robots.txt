@@ -1,0 +1,23 @@
+# robots.txt factice de la page de test Uatu
+# Contact SEO : seo@uatu-test.example (ne pas indexer la préprod !)
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Disallow: /backup/
+Disallow: /old-site/
+Disallow: /preprod/
+Disallow: /intranet/rh/
+Disallow: /exports/clients_2024.csv
+Disallow: /.git/
+Disallow: /api/v1/internal/
+Disallow: /recette/
+
+User-agent: GPTBot
+User-agent: CCBot
+Disallow: /
+
+User-agent: Googlebot-Image
+Disallow: /img/prive/
+Crawl-delay: 10
+
+Sitemap: http://localhost:8765/sitemap_uatu.xml

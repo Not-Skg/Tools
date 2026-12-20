@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UATU · Localiser un code</title>
+  <link rel="stylesheet" href="../lib/uatu.css">
+  <link rel="stylesheet" href="geo.css">
+</head>
+<body>
+  <header class="geo-top">
+    <img src="../icons/icon-64.png" alt="" class="logo">
+    <h1>Localiser un code</h1>
+    <span class="sub">coordonnées · DMS · what3words · plus code · geohash · MGRS / UTM · Maidenhead · liens de cartes</span>
+  </header>
+  <main>
+    <form id="form" class="card">
+      <textarea id="q" rows="2" spellcheck="false" placeholder="Colle un code : ///filled.count.soap, 8FW4V75V+8Q, u09tunquc, 31U DQ 48251 11932, 48°51'30&quot;N 2°17'40&quot;E…"></textarea>
+      <button type="submit" class="primary">Décoder</button>
+    </form>
+    <p id="status" class="hint"></p>
+    <div id="results"></div>
+  </main>
+  <script src="open-external.js"></script>
+  <script src="geocodes.js"></script>
+  <script src="geo.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UATU · Décoder une sélection</title>
+  <link rel="stylesheet" href="../lib/uatu.css">
+  <link rel="stylesheet" href="geo.css">
+</head>
+<body>
+  <header class="geo-top">
+    <img src="../icons/icon-64.png" alt="" class="logo">
+    <h1>Décoder une sélection</h1>
+    <span class="sub">base64 · hex · JWT · timestamp · ID Snowflake · URL · morse · MAC / Wigle · CyberChef</span>
+  </header>
+  <main>
+    <form id="form" class="card">
+      <textarea id="q" rows="2" spellcheck="false" placeholder="Colle un texte : base64, timestamp, ID de tweet / Discord / TikTok, hex, JWT, adresse MAC…"></textarea>
+      <button type="submit" class="primary">Décoder</button>
+    </form>
+    <p id="status" class="hint"></p>
+    <div id="tools" class="links"></div>
+    <div id="results"></div>
+  </main>
+  <script src="open-external.js"></script>
+  <script src="geocodes.js"></script>
+  <script src="entities.js"></script>
+  <script src="decoders.js"></script>
+  <script src="decode.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

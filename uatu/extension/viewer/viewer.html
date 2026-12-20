@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>UATU · Image</title>
+<link rel="icon" href="../icons/icon-32.png">
+<link rel="stylesheet" href="../lib/uatu.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header class="bar">
+  <img src="../icons/icon-128.png" alt="" class="logo">
+  <h1><b>UATU</b>analyse d'image</h1>
+  <div class="spacer"></div>
+  <label class="button-like"><input type="file" id="file" accept="image/*,.heic,.heif,.tif,.tiff,.dng,.cr2,.nef,.arw" hidden>Ouvrir un fichier…</label>
+</header>
+
+<div id="drop" class="drop">Glisse une image ici, colle-la (⌘V) ou ouvre un fichier.</div>
+
+<main id="main" hidden>
+  <aside class="left">
+    <img id="preview" alt="Aperçu">
+    <div id="thumb-wrap" hidden>
+      <h3>Miniature EXIF intégrée</h3>
+      <img id="thumb" alt="Miniature intégrée">
+      <p class="small muted">Elle peut montrer l'image d'origine avant recadrage ou retouche.</p>
+    </div>
+    <h3>Recherche inversée</h3>
+    <div id="reverse" class="reverse"></div>
+    <p id="reverse-note" class="small muted"></p>
+    <h3>Retouche · ELA (local)</h3>
+    <div class="ela">
+      <p class="small muted">Error Level Analysis : l'image est recompressée en JPEG sur ton Mac, puis comparée à l'originale. Les zones retouchées ou collées ressortent souvent plus claires que le reste. Rien n'est envoyé.</p>
+      <div class="ela-controls">
+        <button type="button" id="ela-run" class="primary">Lancer l'ELA</button>
+        <label class="small muted">Qualité <select id="ela-q"><option>75</option><option>85</option><option selected>90</option><option>95</option></select></label>
+        <label class="small muted">Intensité <input id="ela-amp" type="range" min="5" max="60" value="20"></label>
+      </div>
+      <canvas id="ela-canvas" hidden></canvas>
+      <p id="ela-status" class="small muted"></p>
+    </div>
+
+    <h3>IA et retouche · sites externes</h3>
+    <p class="small muted">Hive, AI or Not et Sightengine détectent les images générées par IA ; FotoForensics et Forensically vont plus loin sur la retouche. Ils demandent d'envoyer l'image : ils s'ouvrent dans Safari, glisse-la dans leur page. Leurs verdicts sont des indices, pas des preuves.</p>
+    <div class="links" id="ai-links"></div>
+
+    <h3 id="aperi-title">Stéganographie · Aperi'Solve</h3>
+    <div id="aperi" class="aperi">
+      <button type="button" id="aperi-start">Envoyer à Aperi'Solve…</button>
+      <div id="aperi-confirm" class="aperi-confirm" hidden>
+        <p class="small">L'image sera <b>envoyée à aperisolve.com</b>, un service tiers. Elle y est analysée (bits de poids faible, zsteg, steghide, binwalk…) puis conservée un temps. Le site analysé n'en sait rien.</p>
+        <label class="small">Mot de passe steghide (facultatif) <input type="text" id="aperi-pass" spellcheck="false" autocomplete="off"></label>
+        <label class="small"><input type="checkbox" id="aperi-deep"> Analyse approfondie (plus lente)</label>
+        <div class="aperi-buttons">
+          <button type="button" id="aperi-send" class="primary">Envoyer</button>
+          <button type="button" id="aperi-cancel" class="ghost">Annuler</button>
+        </div>
+      </div>
+      <p id="aperi-status" class="small muted"></p>
+    </div>
+  </aside>
+
+  <section class="right">
+    <div id="error" class="error" hidden></div>
+    <h2>Fichier</h2>
+    <table id="file-info" class="kv"></table>
+
+    <div id="gps-block" hidden>
+      <h2>Position GPS</h2>
+      <table id="gps" class="kv"></table>
+      <div id="gps-links" class="links"></div>
+    </div>
+
+    <div id="sun-block" hidden>
+      <h2>Soleil et ombres</h2>
+      <p id="sun-when" class="small"></p>
+      <div id="sun-date-wrap" class="sun-place" hidden>
+        <div class="sun-dt">
+          <label class="small muted">Date (obligatoire)
+            <input id="sun-date" type="date">
+          </label>
+          <label class="small muted">Heure locale (facultative)
+            <input id="sun-time" type="time" step="60">
+          </label>
+        </div>
+        <p class="small muted">Sans heure, SunCalc et ShadeMap s'ouvrent à midi : fais glisser le curseur pour trouver l'heure qui colle aux ombres.</p>
+      </div>
+      <div id="sun-place" class="sun-place" hidden>
+        <input id="sun-input" type="text" spellcheck="false" placeholder="Lieu : 48.8584, 2.2945 · plus code · lien Google Maps…">
+        <p id="sun-place-status" class="small muted">Pas de GPS dans la photo : indique le lieu supposé pour vérifier les ombres.</p>
+      </div>
+      <div class="links">
+        <button type="button" id="btn-suncalc">SunCalc</button>
+        <button type="button" id="btn-shademap">ShadeMap</button>
+      </div>
+      <p id="sun-note" class="small muted"></p>
+    </div>
+
+    <h2>Points clés</h2>
+    <table id="highlights" class="kv"></table>
+
+    <div id="http-block" hidden>
+      <h2>En-têtes HTTP</h2>
+      <table id="http" class="kv"></table>
+    </div>
+
+    <div class="all-head">
+      <h2>Toutes les métadonnées</h2>
+      <input id="filter" type="search" placeholder="Filtrer (clé ou valeur)…">
+      <button id="copy-json" type="button">Copier JSON</button>
+      <button id="dl-json" type="button">Exporter JSON</button>
+    </div>
+    <div id="groups"></div>
+  </section>
+</main>
+
+<script src="../lib/engines.js"></script>
+<script src="../lib/exifr.js"></script>
+<script src="analysis.js"></script>
+<script src="../site/geocodes.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

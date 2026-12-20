@@ -1,0 +1,14 @@
+/* TEAM */
+Développeur principal : Jean Testeur
+Contact : jean.testeur [at] uatu-test.example
+Twitter : @jean_testeur_factice
+Lieu : Paris, France
+
+Intégratrice : Marie Factice
+GitHub : m4rie_f4ctice
+Lieu : Lyon, France
+
+/* SITE */
+Dernière mise à jour : 2024/07/15
+Langue : Français
+Logiciels : WordPress, Visual Studio Code

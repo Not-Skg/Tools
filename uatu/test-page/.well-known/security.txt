@@ -1,0 +1,18 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+# security.txt factice (RFC 9116)
+Contact: mailto:securite@uatu-test.example
+Contact: tel:+33-1-99-00-45-67
+Contact: https://uatu-test.example/signaler
+Expires: 2027-12-31T23:00:00.000Z
+Encryption: https://keys.openpgp.org/vks/v1/by-fingerprint/0000000000000000000000000000000000000000
+Acknowledgments: https://uatu-test.example/hall-of-fame
+Preferred-Languages: fr, en
+Canonical: http://localhost:8765/.well-known/security.txt
+Policy: https://uatu-test.example/politique-divulgation
+Hiring: https://uatu-test.example/recrutement
+-----BEGIN PGP SIGNATURE-----
+
+FAKESIGNATUREUATUTEST000000000000000000000000000000000000000000
+-----END PGP SIGNATURE-----

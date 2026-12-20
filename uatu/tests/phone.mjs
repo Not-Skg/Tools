@@ -1,0 +1,12 @@
+// Pièges pour la détection des téléphones de site/inject.js : node phone.mjs (lancé depuis n'importe où)
+import fs from 'fs';
+const src = fs.readFileSync(new URL('../extension/site/inject.js', import.meta.url), 'utf8');
+const block = src.slice(src.indexOf('// --- début détection téléphone'), src.indexOf('// --- fin détection téléphone'));
+const { PHONE, phoneOk } = new Function(block + '; return { PHONE, phoneOk };')();
+const find = (text, hint) => [...text.matchAll(PHONE)].map(m => { const raw = m[0].trim(); return phoneOk(text, m.index + m[0].indexOf(raw), raw, hint) ? raw : null; }).filter(Boolean);
+const good = ['Tél : 01 23 45 67 89', 'appelez le +33 6 12 34 56 78', '+44 (0)20 7946 0958', '+1 (555) 123-4567', '+49 30 12345678', '0041 44 668 18 00', '+32 2 555 12 34', '+81-3-1234-5678', '+34 612 34 56 78', 'portable 06.98.76.54.32', 'tel 0611111112', 'Mob: 07 81 22 33 44', 'Fax : 04 78 90 12 34', '+33145678900', 'Standard 0800 123 456', '(01) 23 45 67 89', 'Contact : 05-56-12-34-56', 'Whatsapp +33611223344', 'UK 020 7946 0958', 'appeler le 0612345678', 'Londres +44 (0)20 7946 0123 · Belgique +32 2 555 01 23', 'Londres +44 20 7946 0123', 'Mob: 06 39 98 22 44\nContact : 05-36-49-12-34\n4. Réseaux', '+33 6 12 34 56 78\n+44 20 7946 0958', 'mise à jour au 01 23 45 67 89'];
+const bad = ['SIRET 552 100 554 00012', 'SIREN : 0552 100 554', 'IBAN FR76 3000 6000 0112 3456 7890 189', 'Commande n° 0123 456 789', 'Réf. 0012-3456-789', 'N° de suivi : 0012 3456 7890 12', 'ISBN 978-2-07-036822-8', 'ISBN 0-306-40615-2', 'le 05.11.2022 à 14h', 'Date : 2023-04-12 09:30', 'version 0.12.345.6789', 'build 0123456789', 'Prix : 0 999 999 €', 'lat 048.858312, lon 002.294437', 'timestamp 01681286400', 'EAN 0012345678905', 'N° de série 0A12 3456 789', 'Coordonnées 02.294437 48.858312', 'Total 0 123 456,78 €', 'id: 0987654321', 'code 0123456789', 'compte 00012345678', 'tracking 0034 5678 9012', 'IMEI 0035 2099 0012 3456', 'v0.123.456.789', '12/03/2024 10:30', 'Capital social 0 100 000 €', '0,5 0,25 0,125', 'TVA FR 40 303 265 045', 'Latitude 048 858 312 2'];
+let fail = 0;
+for (const t of good) { const r = find(t); if (!r.length) { fail++; console.log('MANQUÉ   ', t); } }
+for (const t of bad) { const r = find(t); if (r.length) { fail++; console.log('FAUX POS ', t, '→', r); } }
+console.log('data-phone:', find('0478901234', 'data-phone'), 'échecs', fail, '/', good.length + bad.length);

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<!-- Uatu test : commentaire avant <html>. Identifiant admin factice : admin_uatu / mot de passe : hunter2-factice -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uatu · page de test (données factices)</title>
+<!-- Commentaire dans le head : ancien serveur de préprod 203.0.113.42, contact dev : dev.backend@uatu-test.example -->
+<meta name="description" content="Page de test locale pour l'extension Safari Uatu. Toutes les données sont factices.">
+<meta name="author" content="Jean Testeur <jean.testeur@uatu-test.example>">
+<meta name="generator" content="WordPress 6.4.2">
+<meta name="keywords" content="osint, test, uatu, factice">
+<meta name="contact-phone" content="+33 6 39 98 76 54">
+<meta property="og:title" content="Uatu · page de test">
+<meta property="og:type" content="website">
+<meta property="og:video" content="videos/nettoyee.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:site_name" content="Labo Uatu (factice)">
+<meta property="og:image" content="img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@uatu_test_factice">
+<meta name="twitter:image" content="img/og-image.png">
+<meta property="fb:page_id" content="123456789012345">
+<meta property="fb:admins" content="100055566677788">
+<meta name="geo.position" content="48.858370;2.294481">
+<meta name="geo.placename" content="Paris">
+<meta name="ICBM" content="48.858370, 2.294481">
+<meta property="place:location:latitude" content="43.296482">
+<meta property="place:location:longitude" content="5.369780">
+<meta name="google-site-verification" content="uatuFakeVerificationToken_0123456789abcdef">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+
+<!-- Fiche JSON-LD : organisation (adresse, téléphone, mail, GPS, profils) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://uatu-test.example/#org",
+      "name": "Labo Uatu (factice)",
+      "legalName": "UATU TEST SAS",
+      "url": "https://uatu-test.example/",
+      "logo": "https://uatu-test.example/logo.png",
+      "foundingDate": "2019-03-21",
+      "vatID": "FR00123456789",
+      "telephone": "+33 1 99 00 45 67",
+      "email": "contact@uatu-test.example",
+      "address": { "@type": "PostalAddress", "streetAddress": "5 avenue Anatole France", "postalCode": "75007", "addressLocality": "Paris", "addressCountry": "FR" },
+      "geo": { "@type": "GeoCoordinates", "latitude": 48.858370, "longitude": 2.294481 },
+      "founder": { "@type": "Person", "name": "Jean Testeur", "url": "https://www.linkedin.com/in/jean-testeur-factice" },
+      "sameAs": ["https://x.com/uatu_test_factice", "https://www.instagram.com/uatu.test.factice/", "https://github.com/uatu-test-factice"]
+    },
+    {
+      "@type": "NewsArticle",
+      "headline": "Article factice pour tester les dates",
+      "datePublished": "2024-07-14T10:32:05+02:00",
+      "dateModified": "2024-07-15T18:01:44+02:00",
+      "author": { "@type": "Person", "name": "Marie Factice", "email": "marie.factice@uatu-test.example" },
+      "publisher": { "@id": "https://uatu-test.example/#org" }
+    }
+  ]
+}
+</script>
+
+<!-- Traceurs (factices, rien n'est chargé depuis Internet) -->
+<script>
+  // Google Analytics 4 + ancien Universal Analytics + Tag Manager + AdSense + Pixel Facebook, tous factices
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-UATUTEST42');
+  gtag('config', 'UA-12345678-1');
+  (function(w,d,s,l,i){ w[l]=w[l]||[]; w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'}); /* chargement désactivé : https://www.googletagmanager.com/gtm.js?id=GTM-UATU42X */ })(window,document,'script','dataLayer','GTM-UATU42X');
+  window.adsbygoogle = window.adsbygoogle || []; var adClient = 'ca-pub-1234567890123456';
+  function fbq(){ (fbq.q = fbq.q || []).push(arguments); }
+  fbq('init', '987654321098765');
+  fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<!-- Commentaire début de body : TODO retirer la clé API factice sk_test_UATU_0000000000000000 avant la mise en prod -->
+
+<header class="hero" id="haut">
+  <div>
+    <p class="kicker">Uatu · page de test locale</p>
+    <h1>Labo Uatu (factice)</h1>
+    <p>Chaque bloc déclenche une fonction de l'extension. Toutes les personnes, numéros, mails, ID et coordonnées sont <strong>inventés</strong> (numéros dans les plages réservées à la fiction, mails en <code>.example</code>, IP dans les plages de documentation).</p>
+  </div>
+  <nav class="toc">
+    <a href="#images">1. Images</a>
+    <a href="#videos">1 bis. Vidéos</a>
+    <a href="#cache">2. Caché dans la page</a>
+    <a href="#contacts">3. Mails et téléphones</a>
+    <a href="#reseaux">4. Réseaux sociaux</a>
+    <a href="#ids">5. ID, traceurs, IP, dates</a>
+    <a href="#agenda">6. Agenda Google</a>
+    <a href="#lieux">7. Lieux et codes</a>
+    <a href="#pseudos">8. Pseudos</a>
+    <a href="#decodeurs">9. Décoder</a>
+    <a href="#entreprises">10. Entreprises et crypto</a>
+    <a href="#fichiers">11. Domaine et fichiers</a>
+    <a href="#documents">12. Documents liés</a>
+    <a href="#iframe">13. Iframe</a>
+    <a href="#capture">14. Capture pleine page</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ===================================================== 1. IMAGES -->
+<section id="images">
+  <h2>1. Images</h2>
+  <p class="how">Clic droit sur une image : <b>Uatu › Exiftool</b>, <b>RIS GG Lens / Yandex / Bing / TinEye / ALL</b>. Popup › onglet <b>Médias &amp; docs</b> › pastille <b>Images</b> : doit aussi lister l'og:image, le favicon, le srcset haute déf., le fond CSS, le poster vidéo, l'image lazy, l'image masquée et le lien direct.</p>
+  <p class="warn">Attention : la recherche inversée donne l'<b>URL</b> de l'image au moteur. Une URL en <code>localhost</code> n'est pas joignable par Lens, Yandex, Bing ou TinEye : pour tester la RIS, utilise la première image (hébergée sur Wikimedia Commons). Les images locales servent à Exiftool.</p>
+
+  <div class="grid">
+    <figure>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg" alt="Tour Eiffel (Wikimedia Commons)" width="600" height="1110" style="max-height:400px;object-fit:cover">
+      <figcaption><b>Image publique</b> (Wikimedia Commons, licence libre) : pour tester <b>RIS GG Lens / Yandex / Bing / TinEye / ALL</b>, qui doivent reconnaître la Tour Eiffel.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/photo-exif.jpg" alt="JPEG avec EXIF et GPS" width="600" height="400">
+      <figcaption><b>JPEG</b> : Canon EOS R6, n° de série, objectif, date de prise de vue 14/07/2024 10:32:05 (+02:00), GPS Tour Eiffel, auteur, copyright, logiciel Lightroom, XMP (ville, pays), commentaire JPEG et <b>données après la fin du fichier</b>.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/photo.webp" alt="WebP avec EXIF et GPS" width="600" height="400">
+      <figcaption><b>WebP</b> : bloc EXIF (iPhone 15 Pro, 02/03/2025, GPS Lyon) et XMP. Teste la lecture RIFF maison (exifr ne lit pas le WebP).</figcaption>
+    </figure>
+    <figure>
+      <img src="img/anim.gif" alt="GIF avec commentaire" width="400" height="300">
+      <figcaption><b>GIF</b> : bloc commentaire (pseudo <i>darkfox_1337</i>), XMP créateur, et données après le marqueur de fin.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/png-text.png" alt="PNG avec blocs texte" width="500" height="300">
+      <figcaption><b>PNG</b> : blocs tEXt (Author, Comment avec un numéro factice).</figcaption>
+    </figure>
+    <figure>
+      <img src="img/small.jpg" srcset="img/small.jpg 400w, img/hd.jpg 1600w" sizes="400px" alt="Image avec srcset" width="400" height="250">
+      <figcaption><b>srcset</b> : affiche la basse déf., le popup doit proposer <code>hd.jpg</code> (1600w).</figcaption>
+    </figure>
+    <figure>
+      <picture>
+        <source srcset="img/hd.jpg 1600w" type="image/jpeg">
+        <img src="img/small.jpg" alt="Image dans picture" width="400" height="250">
+      </picture>
+      <figcaption><b>&lt;picture&gt;</b> avec une source haute déf.</figcaption>
+    </figure>
+    <figure>
+      <div class="bg-box"></div>
+      <figcaption><b>Fond CSS</b> (<code>background-image</code>).</figcaption>
+    </figure>
+    <figure>
+      <video poster="img/poster.jpg" width="320" height="180" controls></video>
+      <figcaption><b>Poster vidéo</b>.</figcaption>
+    </figure>
+    <figure>
+      <img data-src="img/lazy.jpg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Image paresseuse" width="300" height="200" class="lazy">
+      <figcaption><b>Lazy</b> : vraie image dans <code>data-src</code>.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/linked.jpg">Lien direct vers une image (linked.jpg)</a>
+      <figcaption><b>Lien</b> vers un fichier image.</figcaption>
+    </figure>
+  </div>
+  <img src="img/hidden.jpg" alt="Image masquée" style="display:none">
+</section>
+
+<!-- ===================================================== 1 bis. VIDÉOS -->
+<section id="videos">
+  <h2>1 bis. Vidéos</h2>
+  <p class="how">Popup › onglet <b>Médias &amp; docs</b> › pastille <b>Vidéos</b>. Pour chaque fichier MP4/MOV : <b>Métadonnées</b> (lecture de l'en-tête), <b>Images clés</b> (fréquence réglable, capture faite dans l'extension), <b>Montrer</b>, <b>Ouvrir</b> et <b>yt-dlp</b> (copie <code>yt-dlp --write-info-json --write-thumbnail "…"</code>). Vidéos générées avec ffmpeg, métadonnées factices. La ligne « Lu » dit « 1 requête partielle » pour les grosses vidéos et « fichier entier » pour les petites (selon la réponse du serveur Python).</p>
+  <table class="geo">
+    <tr><th>Vidéo</th><th>Attendu</th></tr>
+    <tr><td><b>Balise video</b> avec poster : <code>videos/drone-paris.mp4</code> (ci-dessous)</td><td>Pastille « balise vidéo », 640×360, durée 0:12. Métadonnées : <b>GPS 48.858400, 2.294500 (alt. 35 m)</b> via ©xyz, Fabricant DJI, Modèle « Mini 4 Pro (factice) », créée 14/07/2024 10:32:05 UTC, titre « Survol Tour Eiffel (factice) », artiste Jean Testeur, commentaire, logiciel d'encodage Lavf (ffmpeg), H.264 + AAC. Images clés : 12 s de mire avec compteur.</td></tr>
+    <tr><td><b>Lien</b> vers un .mov : <a href="videos/iphone-lyon.mov">vidéo iPhone (iphone-lyon.mov)</a></td><td>Pastille « lien ». Métadonnées (clés QuickTime) : <b>GPS 45.764000, 4.835700 (alt. 170 m)</b> via com.apple.quicktime.location.ISO6709, précision 4.7 m, Apple iPhone 15 Pro, logiciel 17.5.1, date de prise 2025-03-02T16:45:12+0100, auteur Marie Factice, conteneur QuickTime.</td></tr>
+    <tr><td><b>Lien</b> vers un .webm : <a href="videos/webcam.webm">webcam.webm</a></td><td>Listée, Images clés possibles, pas de bouton Métadonnées (WebM n'est pas un conteneur MP4).</td></tr>
+    <tr><td><b>Vidéo masquée</b> (display:none) : <code>videos/cachee-marseille.mp4</code></td><td>Listée quand même, durée 0:06 ; GPS 43.296500, 5.369800 (Marseille), créée 02/11/2023 08:15 UTC. « Montrer » l'affiche quelques secondes.</td></tr>
+    <tr><td><b>og:video</b> dans le head : <code>videos/nettoyee.mp4</code></td><td>Pastille « aperçu de partage ». Métadonnées : « Créée (conteneur) : vide (date remise à zéro…) », rien d'autre que la technique.</td></tr>
+    <tr><td><b>YouTube</b> intégré (vraie vidéo publique : Big Buck Bunny, Blender Foundation)</td><td>Pastilles « YouTube » + « intégrée », ID aqz-KE-bpKQ, miniature, Images clés = 4 images publiées par YouTube (couverture HD, ≈25 %, ≈50 %, ≈75 %), yt-dlp sur https://www.youtube.com/watch?v=aqz-KE-bpKQ.</td></tr>
+    <tr><td><b>Autres lecteurs</b> (non chargés : <code>data-src</code>, ID inventés) : Vimeo, Dailymotion, TikTok, X, Facebook, Instagram</td><td>Chacun reconnu avec sa plateforme et son ID : Vimeo 123456789, Dailymotion x8uatu42, TikTok 7391437389947456789, X 1812434886456250593, Facebook (page de la vidéo), Instagram UaTuTeSt42x. Miniatures probablement vides (ID inventés).</td></tr>
+    <tr><td><b>Lecteur sans fichier</b> : la balise video avec poster de la section 1</td><td>« Lecteur vidéo (flux) », pastille « flux, pas de fichier », yt-dlp sur l'URL de la page.</td></tr>
+  </table>
+  <div class="grid">
+    <figure>
+      <video src="videos/drone-paris.mp4" poster="videos/poster-drone.jpg" width="640" height="360" controls preload="metadata"></video>
+      <figcaption><b>drone-paris.mp4</b> : GPS ©xyz, DJI, 14/07/2024.</figcaption>
+    </figure>
+    <figure>
+      <iframe class="yt" src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="YouTube : Big Buck Bunny" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <figcaption><b>YouTube intégré</b> (youtube-nocookie).</figcaption>
+    </figure>
+  </div>
+  <video src="videos/cachee-marseille.mp4" style="display:none" preload="metadata"></video>
+  <div class="embeds-off" hidden>
+    <iframe data-src="https://player.vimeo.com/video/123456789" title="Vimeo factice"></iframe>
+    <iframe data-src="https://www.dailymotion.com/embed/video/x8uatu42" title="Dailymotion factice"></iframe>
+    <iframe data-src="https://www.tiktok.com/embed/v2/7391437389947456789" title="TikTok factice"></iframe>
+    <iframe data-src="https://platform.twitter.com/embed/Tweet.html?id=1812434886456250593" title="X factice"></iframe>
+    <iframe data-src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fuatu.test.factice%2Fvideos%2F1234567890123456%2F" title="Facebook factice"></iframe>
+    <iframe data-src="https://www.instagram.com/p/UaTuTeSt42x/embed" title="Instagram factice"></iframe>
+  </div>
+</section>
+
+<!-- ===================================================== 2. CACHÉ -->
+<section id="cache">
+  <h2>2. Caché dans la page</h2>
+  <p class="how">Popup › <b>Analyser le site</b> : onglets commentaires HTML et éléments masqués. Bouton <b>Montrer</b> : l'élément masqué doit s'afficher 6 s puis disparaître. <b>Comparer avec le HTML source</b> : un bloc et un commentaire sont ajoutés par JavaScript après le chargement (absents du source).</p>
+
+  <!-- Commentaire de section : le flag de l'épreuve est dans l'élément #secret-1 -->
+  <!--
+    Bloc de commentaire sur plusieurs lignes.
+    Ancien menu :
+      <a href="/admin-panel-old/">Administration</a>
+      <a href="/backup/site-2023.zip">Sauvegarde</a>
+    Responsable : Paul Exemple, paul.exemple@uatu-test.example, 06 39 98 22 33
+  -->
+
+  <ul class="hidden-list">
+    <li>display:none <span id="secret-1" style="display:none">flag{display_none_trouve}</span></li>
+    <li>attribut hidden <span hidden>flag{attribut_hidden_trouve}</span></li>
+    <li>visibility:hidden <span style="visibility:hidden">flag{visibility_hidden_trouve}</span></li>
+    <li>opacity:0 <span style="opacity:0">flag{opacity_zero_trouve}</span></li>
+    <li>hors écran <span style="position:absolute;left:-9999px">flag{hors_ecran_trouve}</span></li>
+    <li>font-size:0 <span style="font-size:0">flag{font_size_zero_trouve}</span></li>
+    <li>clip <span class="sr-only">flag{clip_trouve}</span></li>
+    <li>même couleur que le fond <span style="color:#fffdf8;background-color:#fffdf8">flag{meme_couleur_trouve}</span></li>
+    <li>aria-hidden <span aria-hidden="true">flag{aria_hidden_trouve} texte assez long pour compter</span></li>
+    <li>content-visibility <div style="content-visibility:hidden">flag{content_visibility_trouve}</div></li>
+    <li>taille ≤ 1px <span style="position:absolute;width:1px;height:1px;overflow:hidden">flag{un_pixel_trouve}</span></li>
+  </ul>
+
+  <form action="#" onsubmit="return false" class="mini-form">
+    <input type="hidden" name="csrf_token" value="factice_csrf_0123456789abcdef">
+    <input type="hidden" name="user_id" value="48213">
+    <input type="hidden" name="owner_email" value="proprio.cache@uatu-test.example">
+    <label>Champ visible <input type="text" name="q" placeholder="Écrire à support@uatu-test.example"></label>
+  </form>
+
+  <template id="tpl-old">
+    <div class="old-card">Ancienne fiche (template) : Luc Factice, luc.factice@uatu-test.example, 01 99 00 88 77</div>
+  </template>
+  <noscript>Texte noscript : activez JavaScript. Contact secours : noscript@uatu-test.example</noscript>
+
+  <div id="dyn-zone"></div>
+</section>
+
+<!-- ===================================================== 3. CONTACTS -->
+<section id="contacts">
+  <h2>3. Mails et téléphones</h2>
+  <p class="how">Section mails et téléphones de l'analyse, avec pivots (Epieos, HIBP, Google exact, <b>Whoxy</b> pour les mails, WhatsApp, holehe, PhoneInfoga). Whoxy ne se préremplit pas : Uatu copie le mail avant d'ouvrir le site. Les sources attendues sont indiquées entre crochets.</p>
+  <ul>
+    <li>[texte] Écrire à <b>jean.testeur@uatu-test.example</b> ou appeler le <b>06 39 98 12 34</b>.</li>
+    <li>[lien mailto, deux adresses + sujet] <a href="mailto:presse@uatu-test.example,rh@uatu-test.example?subject=Test%20Uatu">Contacter presse et RH</a></li>
+    <li>[lien tel] <a href="tel:+33199004567">Standard</a> · [lien sms] <a href="sms:+33639987654">SMS</a> · [lien WhatsApp] <a href="https://wa.me/33639981111">WhatsApp</a></li>
+    <li>[camouflé] marie.factice [at] uatu-test [dot] example · paul(arobase)uatu-test(point)example</li>
+    <li>[international] +33 (0)6 39 98 55 66 · 0033 1 99 00 12 12 · Londres +44 (0)20 7946 0123 · Belgique +32 2 555 01 23</li>
+    <li>[attribut data-*] <span data-contact="commercial@uatu-test.example" data-phone="06 39 98 44 55">Bouton « contact commercial »</span></li>
+    <li>[attribut title/alt] <abbr title="Astreinte : 06 39 98 99 00">Astreinte</abbr></li>
+    <li>[texte masqué] <span style="display:none">Ancienne assistante : secretariat@uatu-test.example, 01 99 00 33 44</span></li>
+  </ul>
+  <p class="neg">Pièges qui ne doivent <b>pas</b> être pris pour des numéros : date 2024-07-14 12, IP 203.0.113.42, commande n°AB0639981234XY, image logo@2x.png, identifiant 0123456789abcdef0123456789abcdef@cdn.example.</p>
+  <div class="phone-traps">
+    <h3>Pièges à téléphones</h3>
+    <p class="how">Aucune ligne de la première liste ne doit sortir dans Téléphones. Les trois de la seconde doivent sortir.</p>
+    <ul class="neg">
+      <li>SIRET 904 128 733 00014</li>
+      <li>IBAN FR76 3000 6000 0112 3456 7890 189</li>
+      <li>Commande n° 0123 456 789</li>
+      <li>N° de suivi : 0012 3456 7890 12</li>
+      <li>ISBN 0-306-40615-2</li>
+      <li>le 05.11.2022 à 14h</li>
+      <li>version 0.12.345.6789</li>
+      <li>Prix : 0 999 999 €</li>
+      <li>EAN 0012345678905</li>
+      <li>IMEI 0035 2099 0012 3456</li>
+      <li>id: 0987654321</li>
+      <li>Coordonnées 02.294437 48.858312</li>
+    </ul>
+    <ul>
+      <li>Standard 0800 123 456</li>
+      <li>Mob: 06 39 98 22 44</li>
+      <li>Contact : 05-36-49-12-34</li>
+    </ul>
+  </div>
+  <script>
+    // Mail présent seulement dans un script inline
+    var supportConfig = { contact: "script.only@uatu-test.example", retries: 3 };
+  </script>
+</section>
+
+<!-- ===================================================== 4. RÉSEAUX -->
+<section id="reseaux">
+  <h2>4. Réseaux sociaux</h2>
+  <p class="how">Liens classés par réseau, avec l'identifiant lisible. Les boutons « partager » doivent être reconnus comme partage, pas comme compte.</p>
+  <div class="socials">
+    <a href="https://www.facebook.com/uatu.test.factice">Facebook (page)</a>
+    <a href="https://www.facebook.com/profile.php?id=100012345678901">Facebook (profile.php)</a>
+    <a href="https://www.instagram.com/uatu.test.factice/">Instagram</a>
+    <a href="https://x.com/uatu_test_factice">X</a>
+    <a href="https://twitter.com/jean_testeur_factice">Twitter</a>
+    <a href="https://www.linkedin.com/in/jean-testeur-factice">LinkedIn (profil)</a>
+    <a href="https://www.linkedin.com/company/uatu-test-factice">LinkedIn (entreprise)</a>
+    <a href="https://www.tiktok.com/@uatu.test.factice">TikTok</a>
+    <a href="https://www.youtube.com/@uatutestfactice">YouTube (@)</a>
+    <a href="https://www.youtube.com/channel/UCUatuTestChannel0000000">YouTube (chaîne)</a>
+    <a href="https://www.threads.net/@uatu.test.factice">Threads</a>
+    <a href="https://bsky.app/profile/uatu-test-factice.bsky.social">Bluesky</a>
+    <a href="https://mastodon.social/@uatu_test_factice">Mastodon</a>
+    <a href="https://infosec.exchange/@darkfox_1337">Mastodon (infosec.exchange)</a>
+    <a href="https://www.reddit.com/user/darkfox_1337">Reddit (u/)</a>
+    <a href="https://www.reddit.com/r/osint">Reddit (r/)</a>
+    <a href="https://t.me/uatu_test_factice">Telegram</a>
+    <a href="https://discord.gg/uatuFactice">Discord</a>
+    <a href="https://www.snapchat.com/add/uatu.test">Snapchat</a>
+    <a href="https://www.pinterest.fr/uatutestfactice/">Pinterest</a>
+    <a href="https://www.twitch.tv/darkfox_1337">Twitch</a>
+    <a href="https://github.com/uatu-test-factice">GitHub</a>
+    <a href="https://uatu-test-factice.github.io/">GitHub Pages</a>
+    <a href="https://gitlab.com/uatu-test-factice">GitLab</a>
+    <a href="https://medium.com/@uatu.test.factice">Medium</a>
+    <a href="https://uatutest.substack.com/">Substack</a>
+    <a href="https://www.flickr.com/photos/uatu-test-factice/">Flickr</a>
+    <a href="https://vimeo.com/uatutestfactice">Vimeo</a>
+    <a href="https://soundcloud.com/uatu-test-factice">SoundCloud</a>
+    <a href="https://linktr.ee/uatu.test.factice">Linktree</a>
+    <a href="https://vk.com/uatu_test_factice">VK</a>
+    <a href="https://keybase.io/uatutest">Keybase</a>
+    <a href="https://www.malt.fr/profile/jeantesteurfactice">Malt</a>
+    <a href="https://www.root-me.org/darkfox_1337">Root-Me</a>
+    <a href="https://tryhackme.com/p/darkfox1337">TryHackMe</a>
+    <a href="https://app.hackthebox.com/profile/123456">Hack The Box</a>
+    <a href="https://ko-fi.com/uatutest">Ko-fi</a>
+  </div>
+  <p class="share">Boutons de partage :
+    <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fuatu-test.example%2F">Partager sur Facebook</a> ·
+    <a href="https://twitter.com/intent/tweet?text=Uatu&amp;url=https%3A%2F%2Fuatu-test.example%2F">Tweeter</a> ·
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fuatu-test.example%2F">Partager sur LinkedIn</a>
+  </p>
+  <p>Autres sites (non sociaux) : <a href="https://uatu-test.example/mentions-legales">Mentions légales</a> · <a href="https://www.wikipedia.org/">Wikipédia</a></p>
+</section>
+
+<!-- ===================================================== 5. ID / TRACEURS / IP / DATES -->
+<section id="ids">
+  <h2>5. Infos cachées dans le code : moteur, ID, traceurs, IP, dates</h2>
+  <p class="how">Moteur attendu : <b>WordPress 6.4.2</b> (meta generator) + WordPress (chemins <code>/wp-content/</code>). JSON-LD : Organization + NewsArticle. Traceurs : <b>G-UATUTEST42</b>, <b>UA-12345678-1</b>, <b>GTM-UATU42X</b>, <b>ca-pub-1234567890123456</b>, pixel <b>987654321098765</b>.</p>
+  <ul>
+    <li>Chemin WordPress : <a href="/wp-content/uploads/2024/07/plaquette-factice.pdf">plaquette (wp-content, lien mort)</a></li>
+    <li>Chaîne YouTube : <code>UCUatuTestChannel0000000</code> (aussi dans le lien de la section 4)</li>
+    <li>Gaia ID (avis Google Maps) : <a href="https://www.google.com/maps/contrib/123456789012345678901/reviews">avis de Jean Testeur</a></li>
+    <li>Facebook : <a href="https://www.facebook.com/people/Jean-Testeur/100098765432101/">facebook.com/people</a> · <a href="fb://profile/100011112222333">fb://profile</a> · meta <code>fb:page_id</code> / <code>fb:admins</code> dans le head</li>
+    <li>Vidéo TikTok (date dans l'ID, 14/07/2024) : <a href="https://www.tiktok.com/@uatu.test.factice/video/7391437389947456789">vidéo factice</a></li>
+    <li>Dates : <time datetime="2024-07-14T10:32:05+02:00">14 juillet 2024</time> · <span data-created-at="2023-11-02T08:15:00Z" data-updated="1718000000">article (data-created-at, data-updated)</span></li>
+    <li>IP publiques (plages de documentation) : serveur 198.51.100.7, caméra 192.0.2.15 (port 8080, aussi dans une URL : http://192.0.2.15:8080/), préprod 203.0.113.42</li>
+    <li class="neg">IP qui doivent être écartées : privée 192.168.1.254, locale 127.0.0.1, numéro de version 4.2.0.1 (version 1.2.3.4)</li>
+  </ul>
+  <script>
+    // Variables de dates et ID de comptes dans un script inline
+    var postMeta = { createdOn: 1700000000, upload_date: "2024-05-01T10:00:00Z", lastModified: 1718000000000, publishedAt: "2024-06-10" };
+    var fbBoot = { "pageID": "123456789012345", "userID": "100077788899900" };
+    var igBoot = { "instagram_id": "5512345678", "profilePage_5512345678": true };
+    var googleUser = { gaia_id: "109876543210987654321" };
+  </script>
+</section>
+
+<!-- ===================================================== 6. AGENDA -->
+<section id="agenda">
+  <h2>6. Agenda Google public</h2>
+  <p class="how">L'analyse doit trouver l'ID d'agenda dans l'iframe et dans les liens. L'agenda intégré est un vrai agenda public (jours fériés en France) pour que la lecture du flux iCal et l'export CSV/ICS fonctionnent. Le lien <code>cid=</code> pointe vers un agenda inventé : détection seulement, le flux renverra une erreur.</p>
+  <iframe class="cal" title="Agenda Google intégré" loading="lazy"
+    src="https://calendar.google.com/calendar/embed?src=fr.french%23holiday%40group.v.calendar.google.com&amp;ctz=Europe%2FParis"></iframe>
+  <p>
+    <a href="https://calendar.google.com/calendar/u/0?cid=dWF0dS50ZXN0LmFnZW5kYUBnbWFpbC5jb20">S'abonner à l'agenda du club (cid base64, factice)</a> ·
+    <a href="https://calendar.google.com/calendar/ical/fr.french%23holiday%40group.v.calendar.google.com/public/basic.ics">Flux iCal direct</a>
+  </p>
+</section>
+
+<!-- ===================================================== 7. LIEUX -->
+<section id="lieux">
+  <h2>7. Lieux et codes de localisation</h2>
+  <p class="how">La section « Lieux et coordonnées » de l'analyse doit tout décoder. Sélectionner un code puis clic droit › <b>Uatu : localiser ce code</b> ouvre les conversions. Chaque lieu décodé doit aussi proposer <b>ADS-B Exchange</b> (centré sur le point), <b>Overpass Turbo</b> (centré sur le point), <b>findthatspot</b> et <b>movie-locations</b>. Geohash et Maidenhead ne sont reconnus qu'en sélection.</p>
+  <table class="geo">
+    <tr><th>Format</th><th>Valeur (à sélectionner)</th><th>Lieu attendu</th></tr>
+    <tr><td>Décimal</td><td class="sel">48.858370, 2.294481</td><td>Tour Eiffel</td></tr>
+    <tr><td>Décimal avec N/E</td><td class="sel">43.296482 N, 5.369780 E</td><td>Marseille, Vieux-Port</td></tr>
+    <tr><td>Décimal négatif</td><td class="sel">40.689247, -74.044502</td><td>Statue de la Liberté</td></tr>
+    <tr><td>DMS</td><td class="sel">48°51'30.1"N 2°17'40.1"E</td><td>Tour Eiffel</td></tr>
+    <tr><td>DMS découpé en balises</td><td class="sel"><b>44°</b> 50' 16.0" N, <b>0°</b> 34' 45.0" W</td><td>Bordeaux</td></tr>
+    <tr><td>Degrés-minutes</td><td class="sel">N 50° 37.755' E 003° 03.435'</td><td>Lille</td></tr>
+    <tr><td>what3words</td><td class="sel">///index.home.raft</td><td>(exemple w3w, Londres)</td></tr>
+    <tr><td>what3words français</td><td class="sel">///moulin.prairie.lanterne</td><td>(inventé : ouverture sur leur site)</td></tr>
+    <tr><td>Plus code complet</td><td class="sel">8FW4V75V+8QX</td><td>Tour Eiffel</td></tr>
+    <tr><td>Plus code court + ville</td><td class="sel">V75V+8Q Paris</td><td>Tour Eiffel</td></tr>
+    <tr><td>MGRS</td><td class="sel">31U DQ 48250 11951</td><td>Tour Eiffel</td></tr>
+    <tr><td>MGRS compact</td><td class="sel">32UMU0788281717</td><td>Strasbourg</td></tr>
+    <tr><td>UTM</td><td class="sel">31T 692228 4796466</td><td>Marseille (approx.)</td></tr>
+    <tr><td>Geohash (sélection)</td><td class="sel">u09tunqu9</td><td>Tour Eiffel</td></tr>
+    <tr><td>Maidenhead (sélection)</td><td class="sel">JN18du</td><td>Paris</td></tr>
+  </table>
+  <p>Liens de cartes :
+    <a href="https://www.google.com/maps/@48.8583701,2.2944813,17z">Google Maps @</a> ·
+    <a href="https://www.google.com/maps/place/Lille/@50.62925,3.057256,13z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d50.62925!4d3.057256">Google Maps place</a> ·
+    <a href="https://www.openstreetmap.org/?mlat=43.296482&amp;mlon=5.369780#map=17/43.296482/5.369780">OpenStreetMap</a> ·
+    <a href="https://maps.apple.com/?ll=44.837789,-0.579180&amp;q=Bordeaux">Apple Plans</a> ·
+    <a href="https://what3words.com/index.home.raft">what3words</a> ·
+    <a href="http://geohash.org/u0ts2kh16">geohash.org</a> ·
+    <a href="https://plus.codes/8FW4V75V+8QX">plus.codes</a>
+  </p>
+  <iframe class="map" title="Carte intégrée OpenStreetMap" loading="lazy"
+    src="https://www.openstreetmap.org/export/embed.html?bbox=2.288,48.855,2.300,48.861&amp;layer=mapnik&amp;marker=48.85837,2.294481"></iframe>
+  <p class="hidden-geo" style="display:none">Point de rendez-vous caché : 45.764043, 4.835659 (Lyon)</p>
+</section>
+
+<!-- ===================================================== 8. PSEUDOS -->
+<section id="pseudos">
+  <h2>8. Pseudos</h2>
+  <p class="how">Sélectionner un pseudo (ou plusieurs séparés par des virgules) puis clic droit › <b>Uatu : pivoter sur ce pseudo</b> (WhatsMyName, Google exact, Sherlock, Maigret).</p>
+  <ul class="pseudos">
+    <li><span class="sel">darkfox_1337</span></li>
+    <li><span class="sel">@jean.testeur.factice</span></li>
+    <li><span class="sel">darkfox_1337, uatu_test_factice, m4rie_f4ctice</span></li>
+    <li><span class="sel">https://github.com/uatu-test-factice</span> (lien de profil)</li>
+    <li><span class="sel">https://www.linkedin.com/in/jean-testeur-factice</span> (lien LinkedIn)</li>
+    <li><span class="sel">jean testeur</span> (avec espace)</li>
+  </ul>
+</section>
+
+<!-- ===================================================== 9. DÉCODEURS -->
+<section id="decodeurs">
+  <h2>9. Décoder une sélection</h2>
+  <p class="how">Sélectionner une valeur puis clic droit › <b>Uatu : décoder la sélection</b>. Résultat attendu à droite. Les adresses MAC proposent fabricant, Wigle et 3wifi ; les hash proposent une recherche (ils ne se décodent pas). Ce tableau sert aussi de piège : une cellule base64 à côté d'une cellule mail ne doit plus créer de faux mail dans « texte masqué ».</p>
+  <table class="geo">
+    <tr><th>Type</th><th>Valeur</th><th>Résultat attendu</th></tr>
+    <tr><td>Base64</td><td class="sel">ZmxhZ3tiYXNlNjRfZGVjb2RlX29rfSByZHYgMTQvMDcgVG91ciBFaWZmZWw=</td><td>flag{base64_decode_ok} rdv 14/07 Tour Eiffel</td></tr>
+    <tr><td>Base64 (mail)</td><td class="sel">ZGFya2ZveF8xMzM3QHVhdHUtdGVzdC5leGFtcGxl</td><td>darkfox_1337@uatu-test.example</td></tr>
+    <tr><td>Hexadécimal</td><td class="sel">556174755f6865785f6f6b</td><td>Uatu_hex_ok</td></tr>
+    <tr><td>Hex tout en chiffres (piège)</td><td class="sel">55617475206865782074657374</td><td>« Uatu hex test » : aujourd'hui non décodé (pris pour un nombre)</td></tr>
+    <tr><td>Binaire</td><td class="sel">01010101 01100001 01110100 01110101</td><td>Uatu</td></tr>
+    <tr><td>Morse</td><td class="sel">..- .- - ..- / -- --- .-. ... . / --- -.-</td><td>UATU MORSE OK</td></tr>
+    <tr><td>ROT13</td><td class="sel">Yr zbg qr cnffr snpgvpr rfg hngh-ebg13</td><td>Le mot de passe factice est uatu-rot13</td></tr>
+    <tr><td>URL encodée</td><td class="sel">Rendez-vous%20%C3%A0%20la%20Tour%20Eiffel%2C%2014%20juillet</td><td>Rendez-vous à la Tour Eiffel, 14 juillet</td></tr>
+    <tr><td>Entités HTML</td><td class="sel">&amp;#85;&amp;#97;&amp;#116;&amp;#117;&amp;nbsp;&amp;lt;3&amp;nbsp;&amp;eacute;t&amp;eacute;</td><td>Uatu &lt;3 été</td></tr>
+    <tr><td>JWT</td><td class="sel">eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJzdWIiOiAiMTIzNDU2Nzg5MCIsICJuYW1lIjogIkplYW4gVGVzdGV1ciIsICJlbWFpbCI6ICJqZWFuLnRlc3RldXJAdWF0dS10ZXN0LmV4YW1wbGUiLCAiaWF0IjogMTcxODAwMDAwMH0.ZmFrZV9zaWduYXR1cmVfdWF0dQ</td><td>Jean Testeur, iat 10/06/2024</td></tr>
+    <tr><td>Timestamp (s)</td><td class="sel">1720953125</td><td>14/07/2024 10:32:05 UTC</td></tr>
+    <tr><td>Timestamp (ms)</td><td class="sel">1720953125000</td><td>14/07/2024 10:32:05 UTC</td></tr>
+    <tr><td>Timestamp (µs)</td><td class="sel">1720953125000000</td><td>14/07/2024 10:32:05 UTC</td></tr>
+    <tr><td>Timestamp (ns)</td><td class="sel">1720953125000000000</td><td>14/07/2024 10:32:05 UTC</td></tr>
+    <tr><td>Date ISO → timestamp</td><td class="sel">2024-07-14T10:32:05Z</td><td>1720953125 s</td></tr>
+    <tr><td>Snowflake X / Twitter</td><td class="sel">1812434886456250593</td><td>14/07/2024 10:32:05 UTC (ligne X)</td></tr>
+    <tr><td>Snowflake Discord</td><td class="sel">1261993616998412345</td><td>14/07/2024 10:32:05 UTC (ligne Discord)</td></tr>
+    <tr><td>Snowflake Instagram</td><td class="sel">3411924564031046866_987654321</td><td>14/07/2024 10:32:05 UTC (ligne Instagram)</td></tr>
+    <tr><td>Snowflake TikTok</td><td class="sel">7391437389947456789</td><td>14/07/2024 10:32:05 UTC (ligne TikTok)</td></tr>
+    <tr><td>Snowflake LinkedIn</td><td class="sel">urn:li:activity:7218200576000005678</td><td>14/07/2024 10:32:05 UTC (ligne LinkedIn)</td></tr>
+    <tr><td>Snowflake Mastodon</td><td class="sel">112784384000000042</td><td>14/07/2024 10:32:05 UTC (ligne Mastodon)</td></tr>
+    <tr><td>MD5</td><td class="sel">e317a721a6929ef90cd0fd31ba17ff16</td><td>Empreinte MD5 (de « uatu »)</td></tr>
+    <tr><td>SHA-1</td><td class="sel">37667f00771bca182d942d62c95f135a9935eb0d</td><td>Empreinte SHA-1</td></tr>
+    <tr><td>SHA-256</td><td class="sel">aeb7af8f5e4902a0d60b91c8ae43cb6bbdaf0393c2265ac18bf8c6e08345a1c3</td><td>Empreinte SHA-256</td></tr>
+    <tr><td>Lien défangé</td><td class="sel">hxxps://malware-factice[.]example/payload[.]exe</td><td>Lien refangé (à ne pas ouvrir)</td></tr>
+    <tr><td>Lien à défanger</td><td class="sel">https://phishing-factice.example/login</td><td>hxxps://phishing-factice[.]example/login</td></tr>
+    <tr><td>Adresse MAC / BSSID</td><td class="sel">00:1A:2B:3C:4D:5E</td><td>MAC, fabricant, Wigle</td></tr>
+    <tr><td>MAC (tirets)</td><td class="sel">f0-9f-c2-12-34-56</td><td>F0:9F:C2:12:34:56</td></tr>
+    <tr><td>Coordonnées (sélection)</td><td class="sel">48.858370, 2.294481</td><td>Boutons de cartes</td></tr>
+    <tr><td>SIREN sans mot-clé</td><td class="sel">904128733</td><td>Reconnu dans Décoder (pas de mot-clé exigé)</td></tr>
+    <tr><td>Adresse ETH seule</td><td class="sel">0x1c76c8616fb0569416260769d659f687c2b8bf3b</td><td>Ethereum dans Décoder</td></tr>
+  </table>
+
+  <h3>URL avec paramètres (bouton Unfurl)</h3>
+  <p class="how">Une URL sélectionnée montre ses paramètres un par un, chacun passé aux décodeurs, et un bouton <b>Unfurl</b> (l'URL est copiée, à coller sur le site).</p>
+  <table class="geo">
+    <tr><th>URL</th><th>Attendu</th></tr>
+    <tr><td class="sel">https://uatu-test.example/suivi?ts=1720953125&amp;uid=1812434886456250593&amp;data=ZmxhZ3t1cmxfcGFyYW1zX29rfQ%3D%3D&amp;utm_source=newsletter#1720953125000</td><td>ts : timestamp 14/07/2024 · uid : Snowflake X 14/07/2024 · data : base64 « flag{url_params_ok} » · utm_source : rien · # : timestamp ms</td></tr>
+    <tr><td class="sel">https://www.tiktok.com/@uatu.test.factice/video/7391437389947456789?lang=fr</td><td>Segment /7391437389947456789 : Snowflake TikTok 14/07/2024</td></tr>
+    <tr><td class="sel">https://discord.com/channels/1261993616998412345/1261993616998412346</td><td>Segments : Snowflake Discord 14/07/2024 (aujourd'hui seules les 2 premières lectures s'affichent par paramètre, et la ligne Discord n'en fait pas partie)</td></tr>
+    <tr><td class="sel">https://uatu-test.example/page</td><td>« Pas de paramètre dans cette URL », bouton Unfurl quand même</td></tr>
+  </table>
+
+  <h3>Noms de Wi-Fi (SSID) et bornes (BSSID)</h3>
+  <p class="how">Un texte court non reconnu ailleurs propose <b>Wigle (nom de Wi-Fi)</b> et <b>3wifi (nom de Wi-Fi)</b> ; une adresse MAC propose <b>Wigle (BSSID)</b> et <b>3wifi (BSSID)</b>. Les deux sites ne se préremplissent pas : la valeur est copiée.</p>
+  <table class="geo">
+    <tr><th>Valeur</th><th>Attendu</th></tr>
+    <tr><td class="sel">Livebox-A1B2</td><td>SSID : Wigle + 3wifi</td></tr>
+    <tr><td class="sel">FreeWifi_secure</td><td>SSID</td></tr>
+    <tr><td class="sel">Bbox-UATU42</td><td>SSID</td></tr>
+    <tr><td class="sel">Maison Dupont 5G</td><td>SSID (avec espaces)</td></tr>
+    <tr><td class="sel">iPhone de Jean</td><td>SSID (partage de connexion)</td></tr>
+    <tr><td class="sel">00:1A:2B:3C:4D:5E</td><td>BSSID : Wigle + 3wifi + fabricant</td></tr>
+  </table>
+
+  <h3>Plaques d'immatriculation (bouton platesmania)</h3>
+  <p class="how">Une plaque propose <b>platesmania</b> (la plaque est copiée). Toutes ces plaques sont inventées.</p>
+  <table class="geo">
+    <tr><th>Valeur</th><th>Attendu</th></tr>
+    <tr><td class="sel">AB-123-CD</td><td>France (SIV) AB-123-CD</td></tr>
+    <tr><td class="sel">ab 123 cd</td><td>France (SIV), remis en forme AB-123-CD</td></tr>
+    <tr><td class="sel">123 ABC 75</td><td>France (ancien FNI)</td></tr>
+    <tr><td class="sel">2468 XY 2A</td><td>France (ancien FNI, Corse)</td></tr>
+    <tr><td class="sel">M AB 1234</td><td>Autre pays ? (format allemand)</td></tr>
+    <tr><td class="sel">B-MW 1234</td><td>Autre pays ?</td></tr>
+    <tr><td class="sel">IO-123-OU</td><td>Pas SIV (I, O et U sont interdits en SIV) : « autre pays ? »</td></tr>
+    <tr><td class="sel">AB12 CDE</td><td>Plaque britannique : aujourd'hui pas reconnue, car ses caractères ressemblent à de l'hexadécimal (proposée comme nom de Wi-Fi)</td></tr>
+  </table>
+</section>
+
+<!-- ===================================================== 10. ENTREPRISES ET PORTEFEUILLES -->
+<section id="entreprises">
+  <h2>10. Entreprises et portefeuilles crypto</h2>
+  <p class="how">Deux sections séparées dans l'analyse : <b>Entreprises</b> (SIREN, SIRET, TVA) et <b>Portefeuilles crypto</b>. Numéros avec clé valide mais inventés (ils peuvent tomber par hasard sur une vraie société). Les adresses crypto ont des sommes de contrôle valides mais ont été générées à partir de données factices : personne n'en détient la clé.</p>
+  <h3>Mentions légales (factices)</h3>
+  <address class="legal">
+    UATU TEST SAS au capital de 10 000 €, RCS Paris 819 550 328.<br>
+    SIREN : 904 128 733 · SIRET du siège : 904 128 733 00014<br>
+    N° TVA intracommunautaire : FR43904128733 · TVA de la filiale : FR 47 819550328
+  </address>
+  <p class="hidden-legal" style="display:none">Ancienne immatriculation (masquée) : SIRET 819 550 328 00028</p>
+  <h3>Faire un don</h3>
+  <ul class="wallets">
+    <li>Bitcoin (legacy) : <span class="sel">14YRSuLXJn7FU9TvPnqD4aXJvD1WZQfr6u</span> · <a href="bitcoin:14YRSuLXJn7FU9TvPnqD4aXJvD1WZQfr6u?amount=0.001&amp;label=Uatu">lien bitcoin:</a></li>
+    <li>Bitcoin (P2SH) : <span class="sel">3BZpWsqJUZRRDXxFk9u2su3iwf8SA9grHF</span></li>
+    <li>Bitcoin (SegWit) : <span class="sel">bc1qd45whtw5mykn2w5759udskqv82xlf2tfkftucp</span></li>
+    <li>Bitcoin (Taproot) : <span class="sel">bc1p8dw74vfzarar6r6p0kq8zvlpg48g3eq93m6wm3m69grkvcqdlcyqdyyeu6</span></li>
+    <li>Litecoin : <span class="sel">LQesrxehiipqBjCQVxwou2KhimPJfyp43Q</span> · <span class="sel">ltc1qn5c8g7x9z3fn72d8rhg7vezjx5anl708cp4mlp</span></li>
+    <li>Dogecoin : <span class="sel">DPDZpt3A16QDVvFmZQG24KHZG7hKm3jzUg</span></li>
+    <li>USDT sur Tron : <span class="sel">TAqwvmTHYH51pZA2ZW6BiUyc66RUzCERjF</span></li>
+    <li>Ethereum (portefeuille MetaMask) : <span class="sel">0x1c76c8616fb0569416260769d659f687c2b8bf3b</span> · <a href="ethereum:0x1c76c8616fb0569416260769d659f687c2b8bf3b">lien ethereum:</a></li>
+    <li>Monero : <span class="sel">4phCw7WxwmtaSBt97Ktga56HXcKEDiFe4GNT7NJUi678SCHSqytQKCbBHX3CYPWQwnxP9Af3B2h9vLysETSG4V3Pn3eLQXT</span></li>
+  </ul>
+  <h3>Réseaux de test (testnet)</h3>
+  <p class="how">Pièces sans valeur, souvent laissées par des développeurs ou des démos. Attendu : libellés « testnet », liens mempool.space testnet4/testnet3, et pour ETH/Tron les explorateurs Sepolia, Hoodi, Nile et Shasta en plus.</p>
+  <ul class="wallets">
+    <li>Faucet Bitcoin testnet (SegWit, vecteur BIP173) : <span class="sel">tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx</span></li>
+    <li>Wallet de démo testnet (SegWit) : <span class="sel">tb1qrz4rex95uql3h2nu7rlww970vnq3dhwjh34tdj</span></li>
+    <li>Wallet de démo signet (Taproot) : <span class="sel">tb1pt343pry403ug9qjat5pdndvus8tlf62jjh68f9guq4zghra2xcps7yu34f</span></li>
+    <li>Adresse de retour du faucet testnet (m…) : <span class="sel">mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn</span></li>
+    <li>Wallet de test (n…) : <span class="sel">n2sJZbkewtixcSAduQqCJvQFQRD3rpbYdc</span> · autre : <span class="sel">mxaQceBZchumsi6a4o3sggmMLwEETQVVsd</span></li>
+    <li>Faucet testnet P2SH (2…) : <span class="sel">2MzQwSSnBHWHqSAqtTVQ6v47XtaisrJa1Vc</span> · <span class="sel">2N3UaHb1TJUvDL3zUnawu61N5J64JKP2QWp</span></li>
+    <li>Litecoin testnet : <span class="sel">QVtNwrViMRFCmsrDb5CfUQ7doJ7bueiZhA</span> · <span class="sel">tltc1q4wj47uvh6cp908dv746h0qmzssevfacn63sglu</span></li>
+    <li>Dogecoin testnet : <span class="sel">nWsxdJUSpbYdQauuYXmwvkoSAa9usVcKUM</span></li>
+    <li>Wallet de test Ethereum (Sepolia) : <span class="sel">0x2118a98539863b249935535bcff17c4559242783</span></li>
+    <li>Tron de test (Nile) : <span class="sel">TEdFuadCyFtgjLkrfC9rjneXtt8zmdqrYx</span></li>
+  </ul>
+
+  <h3 class="neg">Pièges : rien ne doit ressortir ci-dessous</h3>
+  <p class="neg">Adresse testnet avec une somme de contrôle fausse : tb1qrz4rex95uql3h2nu7rlww970vnq3dhwjh34tdq.</p>
+  <p class="neg">Référence de commande interne, sans mot-clé autour : 523 098 713.</p>
+  <p class="neg">Numéro à neuf chiffres annoncé mais avec une mauvaise clé : SIREN 904 128 734.</p>
+  <p class="neg">Numéro de TVA avec une clé fausse : FR44904128733.</p>
+  <p class="neg">Bitcoin avec une somme de contrôle fausse : 14YRSuLXJn7FU9TvPnqD4aXJvD1WZQfr6A.</p>
+  <p class="neg">Empreinte de build dans un journal technique, sans contexte : 0x58bb8ebebcdda7c1205bdb4a061be238bd7f18a8.</p>
+</section>
+
+<!-- ===================================================== 11. DOMAINE, INFRA, FICHIERS -->
+<section id="fichiers">
+  <h2>11. Domaine, infra et fichiers du site</h2>
+  <p class="how">Onglet Site › <b>Fichiers du site</b>. Le serveur local sert :</p>
+  <ul>
+    <li><a href="/robots.txt">/robots.txt</a> : chemins sensibles (wp-admin, backup, preprod, .git, exports…), groupes GPTBot/CCBot, commentaire avec un mail, et <code>Sitemap:</code> vers <code>/sitemap_uatu.xml</code> (pas l'emplacement standard : Uatu doit suivre robots.txt).</li>
+    <li><a href="/sitemap.xml">/sitemap.xml</a> : index de sitemaps ; <a href="/sitemap_uatu.xml">/sitemap_uatu.xml</a> : URL avec dates, images, et pages « preprod », « admin-old », « brouillons ».</li>
+    <li><a href="/.well-known/security.txt">/.well-known/security.txt</a> : Contact (mail, téléphone), Expires, Policy, Hiring…</li>
+    <li><a href="/ads.txt">/ads.txt</a> : la ligne DIRECT google.com reprend l'ID AdSense de la page (pub-1234567890123456), plus contact et OWNERDOMAIN.</li>
+    <li><a href="/humans.txt">/humans.txt</a> : équipe, pseudos, lieux.</li>
+    <li>Absents volontairement, pour voir les lignes « absent » et les boutons de repli : <code>/sitemap_index.xml</code>, <code>/security.txt</code>, <code>/app-ads.txt</code>.</li>
+  </ul>
+  <p><b>Hash favicon</b> : le site déclare <code>img/favicon.png</code> et sert aussi <code>/favicon.ico</code>. Le bouton doit donner un <code>http.favicon.hash:</code> (Shodan ne trouvera rien pour cette icône inventée).</p>
+  <p class="warn">Non testable en local : ViewDNS, crt.sh, RDAP, Shodan, urlscan et SecurityTrails interrogent le domaine <code>localhost</code>, qui n'existe pas pour eux. Les archives (Wayback…) non plus. Les <b>boutons selon le site</b> (GitHub, Facebook, X, YouTube, Reddit) ne s'affichent que sur ces sites : à tester par exemple sur un commit GitHub public ou un profil Reddit.</p>
+</section>
+
+<!-- ===================================================== 12. DOCUMENTS LIÉS -->
+<section id="documents">
+  <h2>12. Documents liés</h2>
+  <p class="how">Popup › onglet <b>Médias &amp; docs</b> › pastille <b>Documents</b> (déplacée depuis l'onglet Site) : liste les liens et iframes vers des documents. Le bouton <b>Métadonnées</b> télécharge le fichier sur clic et affiche ce qui est attendu à droite. Fichiers générés par <code>scripts/make_test_docs.py</code>, tous factices.</p>
+  <table class="geo">
+    <tr><th>Document</th><th>Attendu avec « Métadonnées »</th></tr>
+    <tr><td><a href="docs/rapport-annuel-2024.pdf">Rapport annuel 2024 (PDF)</a></td><td>Auteur « Jérôme Factice / Jean Testeur » (UTF-16, accents), Société UATU TEST SAS, créé 12/03/2024, modifié 15/07/2024, logiciel Microsoft Word, producteur « Microsoft: Print To PDF », XMP : ID du document, historique (InDesign, Acrobat), 2 pages</td></tr>
+    <tr><td><a href="docs/plaquette-compressee.pdf">Plaquette (PDF 1.6, XMP compressé)</a></td><td>Pas de dictionnaire Info : tout vient du XMP dans un flux FlateDecode. Auteur Marie Factice, Adobe InDesign 19.0, Adobe PDF Library 17.0, dates 2023-11-02 / 2024-01-20</td></tr>
+    <tr><td><a href="docs/fiche-nettoyee.pdf">Fiche nettoyée (PDF sans métadonnées)</a></td><td>Seulement version PDF et nombre de pages (ou « Aucune métadonnée »)</td></tr>
+    <tr><td><a href="docs/note-interne.docx">Note interne (DOCX)</a></td><td>Auteur Jean Testeur, modifié par Paul Exemple, Société UATU TEST SAS, Responsable « Directrice factice », modèle Modele_Note_UATU.dotm, imprimé le 12/07/2024, révision 12, 184 min d'édition, <b>auteurs de commentaires ou de modifications : Paul Exemple, Luc Factice, Sophie Relectrice</b></td></tr>
+    <tr><td><a href="docs/budget-2025.xlsx">Budget 2025 (XLSX)</a></td><td>Auteur Marie Factice, modifié par Jean Testeur, Société UATU TEST SAS, <b>feuilles : Budget, Salaires (confidentiel) (masquée), Calculs (très masquée)</b></td></tr>
+    <tr><td><a href="docs/presentation-client.pptx">Présentation client (PPTX)</a></td><td>Auteur Luc Factice, modifié par « Agence Factice - Stagiaire », Société Agence Factice, PowerPoint Mac</td></tr>
+    <tr><td><a href="docs/compte-rendu.odt">Compte rendu (ODT)</a></td><td>Créateur initial Marie Factice, modifié par Sophie Relectrice, imprimé par Sophie Relectrice, LibreOffice 24.2 macOS, 9 cycles, PT2H14M30S</td></tr>
+    <tr><td><a href="docs/inventaire.ods">Inventaire (ODS)</a></td><td>Luc Factice, LibreOffice 7.6 Windows</td></tr>
+    <tr><td><a href="docs/diaporama.odp">Diaporama (ODP)</a></td><td>Jean Testeur puis Marie Factice, LibreOffice 24.2 Linux</td></tr>
+    <tr><td><a href="docs/lettre-mission.rtf">Lettre de mission (RTF)</a></td><td>Auteur Jean Testeur, modifié par Paul Exemple, Société UATU TEST SAS, créé 03/06/2024 09:05, modifié 04/06/2024 17:42</td></tr>
+    <tr><td><a href="docs/ancien-contrat.doc">Ancien contrat (.doc Word 97)</a></td><td>Listé « Office ancien », sans bouton de lecture (exiftool y trouverait pourtant Jean Testeur)</td></tr>
+    <tr><td><a href="docs/note-interne.docx?download=1&amp;v=2">Même DOCX avec paramètres d'URL</a></td><td>Reconnu comme Word malgré <code>?download=1</code> (listé à part : l'URL est différente)</td></tr>
+    <tr><td><a href="docs/introuvable.pdf">Document supprimé (404)</a></td><td>« Lecture impossible : HTTP 404 »</td></tr>
+  </table>
+  <p>La plaquette est aussi intégrée ci-dessous en iframe : sa ligne doit porter la mention « intégré dans la page ».</p>
+  <iframe class="pdf" src="docs/plaquette-compressee.pdf" title="PDF intégré"></iframe>
+</section>
+
+<!-- ===================================================== 13. IFRAME -->
+<section id="iframe">
+  <h2>13. Iframe du même site</h2>
+  <p class="how">L'analyse lit aussi les iframes : le commentaire, le mail et le numéro de <code>frame.html</code> doivent remonter.</p>
+  <iframe class="child" src="frame.html" title="Iframe de test"></iframe>
+</section>
+
+<!-- ===================================================== 14. CAPTURE -->
+<section id="capture">
+  <h2>14. Capture pleine page</h2>
+  <p class="how">La page est volontairement longue (bandes colorées ci-dessous) pour tester le défilement et l'assemblage de la capture. Elle doit arriver dans Téléchargements.</p>
+  <div class="stripes">
+    <div>Bande 1</div><div>Bande 2</div><div>Bande 3</div><div>Bande 4</div><div>Bande 5</div><div>Bande 6</div>
+  </div>
+  <p>Deux pages de plus pour <b>Big ScreenShot Scroll</b> :</p>
+  <ul>
+    <li><a href="capture-appli.html">Appli web</a> : la page ne défile pas, seul le bloc central défile (en-tête fixe, menu latéral, pied de page). Attendu : en-tête, messages 0 à 19 dans l'ordre, puis le pied de page une seule fois.</li>
+    <li><a href="capture-longue.html">Page de 40 000 px</a> : 40 bandes numérotées. Attendu : plusieurs fichiers <code>_partie1.png</code>, <code>_partie2.png</code>… (3 sur un écran standard, 5 sur un écran Retina), sans bande manquante ni répétée.</li>
+  </ul>
+  <p><a href="#haut">Retour en haut</a></p>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2024 Labo Uatu (factice) · 5 avenue Anatole France, 75007 Paris · <a href="mailto:contact@uatu-test.example">contact@uatu-test.example</a> · 01 99 00 45 67</p>
+  <!-- Pied de page : thème « uatu-child » v2.3, développé par agence-factice.example -->
+</footer>
+
+<script>
+  // Contenu ajouté après le chargement : absent du HTML source (pour « Comparer avec le HTML source »)
+  document.addEventListener('DOMContentLoaded', function () {
+    var zone = document.getElementById('dyn-zone');
+    zone.appendChild(document.createComment(' Commentaire ajouté par JavaScript : jeton factice dyn_7f3a9c '));
+    var p = document.createElement('p');
+    p.className = 'dyn';
+    p.textContent = 'Bloc ajouté par JavaScript après le chargement : dynamique@uatu-test.example';
+    zone.appendChild(p);
+  });
+</script>
+</body>
+</html>

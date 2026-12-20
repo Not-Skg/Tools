@@ -1,0 +1,67 @@
+body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.45 var(--font); }
+.geo-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.geo-top .logo { width: 30px; height: 30px; border-radius: 8px; }
+.geo-top h1 { font-size: 16px; margin: 0; }
+.geo-top .sub { color: var(--faint); font-size: 11.5px; }
+main { max-width: 980px; margin: 0 auto; padding: 16px 20px 40px; }
+#form { display: flex; gap: 8px; align-items: stretch; padding: 10px; }
+#form textarea { flex: 1; resize: vertical; background: var(--sunken); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; font: 13px var(--mono); }
+.hint { color: var(--muted); font-size: 12px; }
+#results { display: grid; gap: 12px; }
+.res { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; padding: 12px; }
+.res.nomap { grid-template-columns: 1fr; }
+.res h2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; margin: 0 0 8px; }
+.res h2 code { font: 600 13px var(--mono); overflow-wrap: anywhere; }
+.res .ll { font: 600 15px var(--mono); margin-bottom: 8px; }
+.res .ll small { color: var(--faint); font: 400 11px var(--font); margin-left: 6px; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.links a { text-decoration: none; }
+table.conv { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.conv td { padding: 4px 6px; border-top: 1px solid var(--line); }
+table.conv td:first-child { color: var(--muted); width: 90px; }
+table.conv td.v { font-family: var(--mono); overflow-wrap: anywhere; }
+table.conv td.c { width: 1%; white-space: nowrap; text-align: right; }
+.map { width: 100%; height: 100%; min-height: 240px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--sunken); }
+.empty { color: var(--faint); font-style: italic; }
+@media (max-width: 760px) { .res { grid-template-columns: 1fr; } .map { height: auto; aspect-ratio: 16 / 9; min-height: 320px; } }
+
+/* Dans la fenêtre Uatu (iframe du panneau) : pas d'en-tête, une colonne, carte sous les conversions */
+.embed .geo-top { display: none; }
+.embed main { padding: 10px; }
+.embed #form { padding: 8px; }
+.embed .res { grid-template-columns: 1fr; padding: 10px; }
+.embed .links button { padding: 4px 8px; }
+/* Embed : la page occupe toute la hauteur du panneau, la carte du premier résultat prend l'espace libre */
+html.embed, html.embed body { height: 100%; }
+.embed body { display: flex; flex-direction: column; min-height: 100vh; }
+.embed main { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
+.embed #results { display: flex; flex-direction: column; gap: 10px; }
+.embed .res { display: flex; flex-direction: column; }
+/* Carte : toute la largeur, 16:9, au moins 320 px de haut (l'iframe ne s'étire pas bien en flex dans Safari) */
+.embed .map { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 320px; max-height: 70vh; flex: none; box-sizing: border-box; }
+pre.out { margin: 4px 0 0; padding: 8px 10px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-sm); font: 12.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+#tools { margin: 0 0 10px; }
+.res h2 .ghost.mini { margin-left: auto; }
+/* Historique (mode embed, envoyé par le panneau) */
+.history { margin-top: 12px; padding: 10px; }
+.history-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.history-head h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0; }
+.history-head .ghost { margin-left: auto; }
+.history { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.history-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; max-height: 290px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.history-item { min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); padding: 5px 8px; color: var(--fg); cursor: pointer; }
+.history-item:hover { background: var(--surface-2); border-color: var(--line); }
+.history-item.current { background: var(--accent-soft); border-color: var(--accent); }
+.history-item code { flex: 1; min-width: 0; font: 12px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-item .time { color: var(--muted); font-size: 11px; flex: none; }
+.embed #results { flex: 1 0 auto; }
+
+/* Décoder : paramètres d'une URL */
+table.params { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; table-layout: fixed; }
+table.params td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+table.params td.k { width: 26%; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+table.params td.v code { font: 12px var(--mono); overflow-wrap: anywhere; }
+table.params td.v .dec { margin-top: 3px; color: var(--muted); overflow-wrap: anywhere; }
+table.params td.c { width: 64px; text-align: right; }
+
+.cmd-what { color: var(--muted); font-size: 11.5px; font-family: inherit; margin-top: 2px; }

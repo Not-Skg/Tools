@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap déclaré par robots.txt (pas à l'emplacement standard) -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>http://localhost:8765/</loc><lastmod>2024-07-15</lastmod></url>
+  <url><loc>http://localhost:8765/frame.html</loc><lastmod>2024-07-14</lastmod></url>
+  <url><loc>http://localhost:8765/equipe/jean-testeur/</loc><lastmod>2023-11-02</lastmod>
+    <image:image><image:loc>http://localhost:8765/img/photo-exif.jpg</image:loc></image:image></url>
+  <url><loc>http://localhost:8765/preprod/nouvelle-offre-2025/</loc><lastmod>2025-01-10</lastmod></url>
+  <url><loc>http://localhost:8765/admin-old/login.php</loc><lastmod>2019-05-01</lastmod></url>
+  <url><loc>http://localhost:8765/brouillons/communique-confidentiel/</loc><lastmod>2024-12-01</lastmod></url>
+</urlset>

@@ -1,0 +1,82 @@
+/* Uatu : système visuel commun (panneau, page image, analyse de site).
+   Thème unique sombre, inspiré du logo : noir profond, vert sapin, ivoire du robot, touche cramoisie.
+   Ne dépend ni du site visité ni du thème du Mac, pour rester identique partout. */
+:root {
+  color-scheme: dark;
+  /* Fonds */
+  --bg: #0d1311;            /* fond de fenêtre */
+  --surface: #141c19;       /* cartes */
+  --surface-2: #1a2420;     /* survol, champs */
+  --sunken: #0a0f0d;        /* vignettes, code */
+  --line: #24312c;          /* bordures */
+  --line-strong: #33453e;
+  /* Texte */
+  --fg: #ece6d9;            /* ivoire */
+  --muted: #8d9a94;
+  --faint: #5e6b66;
+  /* Accents */
+  --accent: #4fb38c;        /* vert sapin lumineux */
+  --accent-strong: #2f7a5f;
+  --accent-soft: rgba(79, 179, 140, .14);
+  --accent-fg: #06120d;
+  --danger: #d0456a;        /* cramoisi du logo */
+  --danger-soft: rgba(208, 69, 106, .14);
+  --warn: #e0a458;
+  --ok: #6fd39a;
+  /* Formes */
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.35);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+/* Variante améthyste : <html data-theme="amethyste"> (si ce logo est choisi). */
+:root[data-theme="amethyste"] {
+  --accent: #a77bdc; --accent-strong: #6f4aa3; --accent-soft: rgba(167, 123, 220, .15); --accent-fg: #120a1c;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { font: 13px/1.45 var(--font); background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-soft); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { letter-spacing: -.01em; }
+.muted { color: var(--muted); }
+.small { font-size: 11.5px; }
+code, .mono { font-family: var(--mono); font-size: 12px; }
+
+/* Boutons */
+button, .btn {
+  font: 500 12.5px/1 var(--font); cursor: pointer; color: var(--fg);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 7px 11px; transition: background .12s, border-color .12s, color .12s;
+}
+button:hover, .btn:hover { border-color: var(--line-strong); background: #202c27; }
+button:active { transform: translateY(1px); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+button.primary:hover { background: #63c49d; }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+button.ghost:hover { color: var(--fg); background: var(--surface-2); }
+button:disabled { opacity: .4; cursor: default; }
+.icon-btn { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; }
+.icon-btn svg { width: 16px; height: 16px; }
+
+/* Champs */
+input[type="search"], input[type="text"] {
+  font: 13px var(--font); color: var(--fg); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 10px;
+}
+input::placeholder { color: var(--faint); }
+input[type="checkbox"] { accent-color: var(--accent); }
+
+/* Cartes et pastilles */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); }
+.chip.accent { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.chip.danger { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+
+/* Barres de défilement discrètes */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }

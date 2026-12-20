@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>UATU · Analyse de site</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="../lib/uatu.css">
+  <link rel="stylesheet" href="analyze.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon-48.png" alt="" class="logo">
+    <div class="target">
+      <h1 id="page-title">Analyse de site</h1>
+      <a id="page-url" class="url" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <div class="actions">
+      <input id="filter" type="search" placeholder="Filtrer les résultats…" aria-label="Filtrer les résultats">
+      <span id="filter-count" class="filter-count" aria-live="polite"></span>
+      <button id="btn-refresh" type="button" class="ghost">Relancer</button>
+      <span class="export-group" role="group" aria-label="Exporter"><button id="btn-export-md" type="button" class="ghost" title="Exporter en Markdown (pour un writeup) : ce qui est affiché, filtre compris">Export MD</button><button id="btn-export" type="button" class="ghost" title="Exporter toute l'analyse en JSON (données brutes, sans filtre)">JSON</button></span>
+      <span id="capture-links"></span>
+      <button id="btn-capture" type="button" class="primary" title="Capture de toute la page, de haut en bas, enregistrée dans Téléchargements. L'onglet analysé défile pendant la capture.">Big ScreenShot Scroll</button>
+    </div>
+  </header>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <div class="toolbar">
+    <nav class="summary" id="summary"></nav>
+  </div>
+
+  <main>
+    <div id="site-actions" class="site-actions" hidden></div>
+
+    <section id="sec-calendar" class="card calendar-card" hidden>
+      <h2>Agendas Google <span class="chip" id="n-calendar"></span></h2>
+      <div class="row">
+        <label>Agenda <input id="cal-input" type="text" spellcheck="false" placeholder="adresse de l'agenda, lien Google Calendar ou cid"></label>
+        <button id="btn-cal" type="button" class="primary">Charger tous les événements</button>
+      </div>
+      <div id="cal-found" class="buttons"></div>
+      <p class="hint">Lit le flux iCal public de l'agenda en une fois, sans passer mois par mois. La requête part vers calendar.google.com (sans cookies), pas vers le site analysé, et seulement quand tu cliques.</p>
+      <div id="cal-result"></div>
+    </section>
+
+    <section id="sec-geo" class="card" hidden>
+      <h2>Lieux et coordonnées <span class="chip" id="n-geo"></span></h2>
+      <p class="hint">Coordonnées, what3words, plus codes, MGRS et liens de cartes repérés dans la page. Décodés sur ton Mac ; les cartes s'ouvrent quand tu cliques. Clic droit sur une sélection : « Uatu : localiser ce code ».</p>
+      <div id="geo" class="list"></div>
+    </section>
+
+    <section id="sec-biz" class="card" hidden>
+      <h2>Entreprises <span class="chip" id="n-biz"></span></h2>
+      <div id="biz" class="list"></div>
+    </section>
+
+    <section id="sec-wallets" class="card" hidden>
+      <h2>Portefeuilles crypto <span class="chip" id="n-wallets"></span></h2>
+      <div id="wallets" class="list"></div>
+    </section>
+
+    <section id="sec-meta" class="card">
+      <h2>Balises meta <span class="chip" id="n-meta"></span></h2>
+      <div id="meta" class="list"></div>
+    </section>
+
+    <section id="sec-dns" class="card">
+      <h2>Domaine et infra</h2>
+      <div class="row">
+        <label title="DNS, reverse IP, historique IP, en-têtes HTTP. Une IP marche aussi.">Hôte <input id="dns-host" type="text" spellcheck="false"></label>
+        <label title="Whois, sous-domaines, reverse whois.">Domaine <input id="dns-domain" type="text" spellcheck="false"></label>
+      </div>
+      <div class="buttons" id="dns-buttons"></div>
+      <div class="buttons infra" id="dns-infra"></div>
+    </section>
+
+    <section id="sec-archives" class="card">
+      <h2>Archives du web</h2>
+      <div class="row">
+        <label>URL <input id="arch-url" type="text" spellcheck="false"></label>
+      </div>
+      <div id="arch-list" class="archives"></div>
+      <p class="hint">Simples liens vers les archives : le site analysé n'est pas contacté. Les liens « domaine » utilisent le champ Domaine de ViewDNS.</p>
+    </section>
+
+    <section id="sec-files" class="card">
+      <h2>Fichiers du site <span class="chip" id="n-files"></span></h2>
+      <div class="buttons" id="files-buttons"></div>
+      <div id="files-out" class="list"></div>
+    </section>
+
+    <section id="sec-contacts" class="card">
+      <h2>Contacts et liens</h2>
+      <p class="hint">Trouvés dans le texte affiché, le texte masqué, les liens mailto/tel/WhatsApp, les attributs, les commentaires et (mails seulement) les scripts. Les numéros sont repérés par motif : quelques faux positifs restent possibles.</p>
+      <div class="cols">
+        <div><h3>Mails <span class="chip" id="n-emails"></span> <button type="button" class="ghost mini" id="copy-emails">Tout copier</button></h3><div id="emails" class="list"></div></div>
+        <div><h3>Téléphones <span class="chip" id="n-phones"></span> <button type="button" class="ghost mini" id="copy-phones">Tout copier</button></h3><div id="phones" class="list"></div></div>
+      </div>
+      <div class="cols">
+        <div><h3>Réseaux sociaux <span class="chip" id="n-socials"></span></h3><div id="socials" class="list"></div></div>
+        <div><h3>Autres sites <span class="chip" id="n-others"></span></h3><div id="others" class="list"></div></div>
+      </div>
+      <p class="hint">Clique sur un mail ou un numéro (ou « Pivots ») pour les pivots : Epieos, Have I Been Pwned, recherche exacte, commandes holehe / PhoneInfoga ; « Montrer » fait défiler la page jusqu'à lui et l'encadre. Les liens internes au site ne sont pas listés ; les boutons « partager » non plus.</p>
+    </section>
+
+    <section id="sec-ids" class="card">
+      <h2>Infos cachées dans le code <span class="chip" id="n-ids"></span></h2>
+      <p class="hint">Ce que le code de la page contient sans l'afficher. Tout est lu dans la page déjà chargée, sans requête vers le site. « Voir la source » montre le morceau de code d'origine ; les pivots s'ouvrent dans Safari quand tu cliques.</p>
+      <div id="ids-tech" class="tech-line" hidden></div>
+      <div id="ids-blocks"></div>
+    </section>
+
+    <section id="sec-comments" class="card">
+      <h2>Commentaires HTML <span class="chip" id="n-comments"></span></h2>
+      <p class="hint">Par défaut on lit seulement la page déjà chargée (DOM), sans contacter le site. Le bouton ci-dessous compare avec le HTML source : il envoie une requête GET vers l'URL de la page (servie par le cache si possible). Un commentaire « source seulement » a été retiré par un script.</p>
+      <div class="buttons"><button id="btn-source" type="button">Comparer avec le HTML source (1 requête)</button></div>
+      <div id="comments" class="list"></div>
+    </section>
+
+    <section id="sec-hidden" class="card">
+      <h2>Éléments masqués <span class="chip" id="n-hidden"></span></h2>
+      <div id="hidden" class="list"></div>
+    </section>
+
+    <section id="sec-inline" class="card">
+      <h2>Scripts inline <span class="chip" id="n-inline"></span></h2>
+      <div id="inline" class="list"></div>
+    </section>
+
+    <section id="sec-external" class="card">
+      <h2>Scripts externes <span class="chip" id="n-external"></span></h2>
+      <div id="external" class="list"></div>
+    </section>
+
+  </main>
+
+  <script src="inject.js"></script>
+  <script src="viewdns.js"></script>
+  <script src="archives.js"></script>
+  <script src="socials.js"></script>
+  <script src="calendar.js"></script>
+  <script src="pivots.js"></script>
+  <script src="sitefiles.js"></script>
+  <script src="siteactions.js"></script>
+  <script src="geocodes.js"></script>
+  <script src="entities.js"></script>
+  <script src="analyze.js"></script>
+</body>
+</html>

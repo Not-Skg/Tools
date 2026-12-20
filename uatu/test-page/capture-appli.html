@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uatu · capture d'une appli web (bloc interne qui défile)</title>
+<style>
+  html, body { margin:0; height:100vh; overflow:hidden; font:15px/1.5 -apple-system, sans-serif; }
+  .app { display:grid; grid-template-rows:100px 1fr 48px; grid-template-columns:220px 1fr; height:100vh; }
+  header { grid-column:1/3; background:#1d1d1f; color:#fff; display:flex; align-items:center; padding:0 24px; font-size:1.4rem; font-weight:700; }
+  header small { font-weight:400; font-size:.85rem; color:#bbb; margin-left:16px; }
+  nav { background:#f3efe6; padding:16px; border-right:1px solid #ddd; }
+  nav a { display:block; padding:6px 0; color:#333; text-decoration:none; }
+  main { overflow-y:auto; padding:16px; background:#fffdf8; }
+  .msg { height:300px; box-sizing:border-box; margin-bottom:12px; border-radius:10px; color:#fff; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+  .msg b { font-size:2.4rem; }
+  footer { grid-column:1/3; background:#d0456a; color:#fff; display:flex; align-items:center; padding:0 24px; font-weight:600; }
+</style></head>
+<body>
+<div class="app">
+  <header>Appli web factice (en-tête fixe 100 px) <small>Attendu : en-tête, messages 0 à 19 dans l'ordre, puis ce pied de page. <a href="index.html#capture" style="color:#fff">Retour</a></small></header>
+  <nav><b>Menu latéral</b><a href="#">Boîte de réception</a><a href="#">Envoyés</a><a href="#">Archives</a><a href="#">Paramètres</a></nav>
+  <main>
+      <div class="msg" style="background:#2b5876"><b>Message 0</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 0 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#4e4376"><b>Message 1</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 1 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#d0456a"><b>Message 2</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 2 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#2eb27a"><b>Message 3</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 3 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#e1791b"><b>Message 4</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 4 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#1d1d1f"><b>Message 5</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 5 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#26a7d0"><b>Message 6</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 6 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#8a4baf"><b>Message 7</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 7 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#2b5876"><b>Message 8</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 8 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#4e4376"><b>Message 9</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 9 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#d0456a"><b>Message 10</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 10 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#2eb27a"><b>Message 11</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 11 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#e1791b"><b>Message 12</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 12 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#1d1d1f"><b>Message 13</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 13 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#26a7d0"><b>Message 14</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 14 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#8a4baf"><b>Message 15</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 15 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#2b5876"><b>Message 16</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 16 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#4e4376"><b>Message 17</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 17 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#d0456a"><b>Message 18</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 18 de darkfox_1337.</span></div>
+      <div class="msg" style="background:#2eb27a"><b>Message 19</b><span>Bloc de 300 px dans le conteneur qui défile (main). Faux message 19 de darkfox_1337.</span></div>
+      <p style="text-align:center;color:#666">Fin des messages (Message 19 au-dessus)</p>
+  </main>
+  <footer>Pied de page de l'appli : doit apparaître une seule fois, tout en bas de la capture</footer>
+</div>
+</body></html>

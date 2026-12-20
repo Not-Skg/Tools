@@ -1,0 +1,6 @@
+.DS_Store
+# Projets Xcode et compilations générés par les scripts
+uatu/xcode/
+*.zip
+# Fichiers personnels de test (jamais publiés)
+uatu/test-page/videos/perso-*
