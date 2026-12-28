@@ -61,36 +61,6 @@
       <div id="wallets" class="list"></div>
     </section>
 
-    <section id="sec-meta" class="card">
-      <h2>Balises meta <span class="chip" id="n-meta"></span></h2>
-      <div id="meta" class="list"></div>
-    </section>
-
-    <section id="sec-dns" class="card">
-      <h2>Domaine et infra</h2>
-      <div class="row">
-        <label title="DNS, reverse IP, historique IP, en-têtes HTTP. Une IP marche aussi.">Hôte <input id="dns-host" type="text" spellcheck="false"></label>
-        <label title="Whois, sous-domaines, reverse whois.">Domaine <input id="dns-domain" type="text" spellcheck="false"></label>
-      </div>
-      <div class="buttons" id="dns-buttons"></div>
-      <div class="buttons infra" id="dns-infra"></div>
-    </section>
-
-    <section id="sec-archives" class="card">
-      <h2>Archives du web</h2>
-      <div class="row">
-        <label>URL <input id="arch-url" type="text" spellcheck="false"></label>
-      </div>
-      <div id="arch-list" class="archives"></div>
-      <p class="hint">Simples liens vers les archives : le site analysé n'est pas contacté. Les liens « domaine » utilisent le champ Domaine de ViewDNS.</p>
-    </section>
-
-    <section id="sec-files" class="card">
-      <h2>Fichiers du site <span class="chip" id="n-files"></span></h2>
-      <div class="buttons" id="files-buttons"></div>
-      <div id="files-out" class="list"></div>
-    </section>
-
     <section id="sec-contacts" class="card">
       <h2>Contacts et liens</h2>
       <p class="hint">Trouvés dans le texte affiché, le texte masqué, les liens mailto/tel/WhatsApp, les attributs, les commentaires et (mails seulement) les scripts. Les numéros sont repérés par motif : quelques faux positifs restent possibles.</p>
@@ -110,6 +80,36 @@
       <p class="hint">Ce que le code de la page contient sans l'afficher. Tout est lu dans la page déjà chargée, sans requête vers le site. « Voir la source » montre le morceau de code d'origine ; les pivots s'ouvrent dans Safari quand tu cliques.</p>
       <div id="ids-tech" class="tech-line" hidden></div>
       <div id="ids-blocks"></div>
+    </section>
+
+    <section id="sec-meta" class="card">
+      <h2>Balises meta <span class="chip" id="n-meta"></span></h2>
+      <div id="meta" class="list"></div>
+    </section>
+
+    <section id="sec-files" class="card">
+      <h2>Fichiers du site <span class="chip" id="n-files"></span></h2>
+      <div class="buttons" id="files-buttons"></div>
+      <div id="files-out" class="list"></div>
+    </section>
+
+    <section id="sec-dns" class="card">
+      <h2>Domaine et infra</h2>
+      <div class="row">
+        <label title="DNS, reverse IP, historique IP, en-têtes HTTP. Une IP marche aussi.">Hôte <input id="dns-host" type="text" spellcheck="false"></label>
+        <label title="Whois, sous-domaines, reverse whois.">Domaine <input id="dns-domain" type="text" spellcheck="false"></label>
+      </div>
+      <div class="buttons" id="dns-buttons"></div>
+      <div class="buttons infra" id="dns-infra"></div>
+    </section>
+
+    <section id="sec-archives" class="card">
+      <h2>Archives du web</h2>
+      <div class="row">
+        <label>URL <input id="arch-url" type="text" spellcheck="false"></label>
+      </div>
+      <div id="arch-list" class="archives"></div>
+      <p class="hint">Le site analysé n'est pas contacté, sauf si tu cliques « En ligne ? » sur un document. « Comparer à une archive » et « Documents archivés » interrogent archive.org ; le reste, ce sont de simples liens. Les recherches « domaine » utilisent le champ Domaine de ViewDNS.</p>
     </section>
 
     <section id="sec-comments" class="card">
@@ -139,13 +139,18 @@
   <script src="inject.js"></script>
   <script src="viewdns.js"></script>
   <script src="archives.js"></script>
+  <script src="docmeta.js"></script>
+  <script src="../lib/fzstd.js"></script>
+  <script src="archdocs.js"></script>
   <script src="socials.js"></script>
+  <script src="archdiff.js"></script>
   <script src="calendar.js"></script>
   <script src="pivots.js"></script>
   <script src="sitefiles.js"></script>
   <script src="siteactions.js"></script>
   <script src="geocodes.js"></script>
   <script src="entities.js"></script>
+  <script src="../lib/keep.js"></script>
   <script src="analyze.js"></script>
 </body>
 </html>

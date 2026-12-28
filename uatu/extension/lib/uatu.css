@@ -80,3 +80,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 2px solid var(--bg); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* « + » : envoyer une info dans la note ouverte du carnet (lib/keep.js) */
+button.keep { flex: none; min-width: 22px; padding: 3px 6px; font-size: 12px; font-weight: 600; color: var(--accent); }
+button[data-keep][aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }

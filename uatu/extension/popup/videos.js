@@ -1,8 +1,9 @@
-// Uatu — pastille « Vidéos » du panneau : balises <video>, vidéos intégrées (YouTube, Vimeo…), liens vers des fichiers vidéo.
+// Uatu — pastille « Vidéo & audio » du panneau : balises <video> et <audio>, fichiers du Mac, vidéos intégrées (YouTube, Vimeo…), liens vers des fichiers vidéo.
 // Rien n'est téléchargé sans clic : métadonnées (lecture partielle), images clés (fichier entier, en local).
 /* global $, el, currentTab, openViewer, openBeside, revealImage, flash, showView, loadTool, shortUrl, UATU_MP4 */
 
 const VIDEO_FILE = /\.(mp4|m4v|mov|3gp|3g2|webm|mkv|ogv|avi)$/i;
+const AUDIO_FILE = /\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|flac|aiff?|caf|amr|weba)$/i;
 const ISO_FILE = /\.(mp4|m4v|mov|3gp|3g2)$/i;      // lisibles par UATU_MP4
 const FRAMEABLE = /\.(mp4|m4v|mov|webm|ogv)$/i;     // décodables par Safari pour les images clés
 
@@ -41,12 +42,14 @@ function buildVideos(raw) {
   const out = new Map();
   for (const v of raw) {
     const plat = v.url && !v.url.startsWith('blob:') ? videoPlatform(v.url) : null;
-    const isFile = v.url && /^https?:/.test(v.url) && VIDEO_FILE.test(new URL(v.url).pathname);
-    if (!plat && !isFile && v.kind !== 'video') continue;
+    const isHttp = v.url && /^https?:/.test(v.url);
+    const audio = v.kind === 'audio' || (isHttp && AUDIO_FILE.test(new URL(v.url).pathname));
+    const isFile = isHttp && (audio || VIDEO_FILE.test(new URL(v.url).pathname));
+    if (!plat && !isFile && v.kind !== 'video' && v.kind !== 'audio') continue;
     const key = plat ? plat.name + ':' + (plat.id || plat.page) : v.url || ('video:' + v.path);
     const prev = out.get(key);
     if (prev) { if (!prev.path && v.path) { prev.path = v.path; prev.frameId = v.frameId; } if (!prev.poster && v.poster) prev.poster = v.poster; if (!prev.dur && v.dur) prev.dur = v.dur; continue; }
-    out.set(key, { ...v, plat, isFile });
+    out.set(key, { ...v, plat, isFile, audio: audio && !plat });
   }
   return [...out.values()];
 }
@@ -57,14 +60,14 @@ const frameCache = new Map();
 
 function fmtDur(s) { if (!s || !isFinite(s)) return ''; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
 
-function kvGrid(out, fields, gps) {
+function kvGrid(out, fields, gps, name) {
   out.replaceChildren(...fields.map(([k, v]) => {
     const kv = el('div', 'kv' + (/GPS|Fabricant|Modèle|Auteur|Date de prise/.test(k) ? ' hot' : ''));
-    const val = el('span', 'v', v);
+    const val = valueWithKeep(k + ' de ' + name, v);
     if (k === 'GPS' && gps) {
       const b = el('button', 'ghost mini', 'Lieux');
       b.type = 'button';
-      b.title = 'Ouvre ces coordonnées dans Outils > Lieux (cartes, what3words…)';
+      b.title = 'Montre ces coordonnées sur la carte';
       b.addEventListener('click', () => { showView('geo'); loadTool('geo', gps.lat.toFixed(6) + ', ' + gps.lon.toFixed(6)); });
       val.append(' ', b);
     }
@@ -87,7 +90,7 @@ async function readVideoMeta(v, row) {
       try { r = await UATU_MP4.read(v.url, ctl.signal); } finally { clearTimeout(timer); }
       videoMetaCache.set(v.url, r);
     }
-    kvGrid(row.out, r.fields, r.gps);
+    kvGrid(row.out, r.fields, r.gps, vLabel(v));
   } catch (e) {
     row.out.replaceChildren(el('p', 'doc-msg error', 'Lecture impossible : ' + (e.name === 'AbortError' ? 'délai dépassé' : e.message) + '.'));
   } finally { row.busy = false; }
@@ -110,12 +113,12 @@ async function videoBlob(url, onProgress) {
   const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const len = +res.headers.get('content-length') || 0;
-  if (len > FRAME_MAX_BYTES) { res.body.cancel(); throw new Error('vidéo trop lourde (' + Math.round(len / 1e6) + ' Mo, 150 Mo au plus)'); }
+  if (len > FRAME_MAX_BYTES) { res.body.cancel(); throw new Error('fichier trop lourd (' + Math.round(len / 1e6) + ' Mo, 150 Mo au plus)'); }
   const reader = res.body.getReader(); const parts = []; let n = 0;
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     parts.push(value); n += value.length;
-    if (n > FRAME_MAX_BYTES) { reader.cancel(); throw new Error('vidéo trop lourde (150 Mo au plus)'); }
+    if (n > FRAME_MAX_BYTES) { reader.cancel(); throw new Error('fichier trop lourd (150 Mo au plus)'); }
     onProgress('téléchargement ' + (len ? Math.round(n / len * 100) + ' %' : Math.round(n / 1048576) + ' Mo'));
   }
   const blob = new Blob(parts, { type: res.headers.get('content-type') || 'video/mp4' });
@@ -426,22 +429,25 @@ function miniBtn(label, title, onClick, cls) {
   return b;
 }
 
-const VKIND = { video: 'balise vidéo', embed: 'intégrée', lien: 'lien', og: 'aperçu de partage', page: 'cette page' };
-const isStream = (v) => (v.url || '').startsWith('blob:') || !v.url;
-const vLabel = (v) => v.plat ? v.plat.name + (v.plat.id ? ' · ' + v.plat.id : '') : isStream(v) ? 'Lecteur vidéo (flux)' : shortUrl(v.url).fullName || shortUrl(v.url).name;
+const VKIND = { video: 'balise vidéo', audio: 'balise audio', local: 'fichier du Mac', embed: 'intégrée', lien: 'lien', og: 'aperçu de partage', page: 'cette page' };
+const isStream = (v) => !v.local && ((v.url || '').startsWith('blob:') || !v.url);
+// Nom de fichier avec extension : l'URL d'un fichier du Mac (blob:) n'en a pas.
+const vPath = (v) => v.local ? '/' + (v.ext ? 'f.' + v.ext : v.name) : new URL(v.url).pathname;
+const vLabel = (v) => v.local ? v.name : v.plat ? v.plat.name + (v.plat.id ? ' · ' + v.plat.id : '') : isStream(v) ? (v.kind === 'audio' ? 'Lecteur audio (flux)' : 'Lecteur vidéo (flux)') : shortUrl(v.url).fullName || shortUrl(v.url).name;
 const vThumb = (v) => v.poster || (v.plat && v.plat.thumb) || '';
-const vPage = (v) => v.plat ? v.plat.page : (isStream(v) ? '' : v.url);
+const vPage = (v) => v.plat ? v.plat.page : (isStream(v) || v.local ? '' : v.url);
 function vChips(v, pageHost) {
   const chips = el('div', 'chips');
-  chips.append(el('span', 'chip' + (v.plat ? ' accent' : ''), v.plat ? v.plat.name : (VKIND[v.kind] || v.kind)));
+  if (v.dl) chips.append(downloadChip());
+  if (!v.dl || v.kind !== 'lien') chips.append(el('span', 'chip' + (v.plat ? ' accent' : ''), v.plat ? v.plat.name : (VKIND[v.kind] || v.kind)));
   if (v.plat) chips.append(el('span', 'chip', VKIND[v.kind] || v.kind));
   if (v.w && v.h) chips.append(el('span', 'chip', v.w + '×' + v.h));
   if (isStream(v)) { const c = el('span', 'chip faint', 'flux, pas de fichier'); c.title = 'La page lit la vidéo par morceaux (blob:/streaming) : pas d\'URL de fichier. Essaie yt-dlp sur l\'URL de la page.'; chips.append(c); }
-  if (!v.plat && !isStream(v)) { const h = shortUrl(v.url).host; if (h && h !== pageHost) chips.append(el('span', 'chip', h)); }
+  if (!v.plat && !v.local && !isStream(v)) { const h = shortUrl(v.url).host; if (h && h !== pageHost) chips.append(el('span', 'chip', h)); }
   return chips;
 }
 function vThumbBox(v, showThumbs, cls) {
-  const th = el('div', cls + ' empty');
+  const th = el('div', cls + ' empty' + (v.audio ? ' audio' : ''));
   const t = vThumb(v);
   if (showThumbs && t) {
     const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.src = t;
@@ -457,13 +463,14 @@ function vThumbBox(v, showThumbs, cls) {
 function renderVideos(list, q, showThumbs) {
   const box = $('#videos-list');
   box.textContent = '';
-  const vids = list.filter((v) => !q || (v.url || '').toLowerCase().includes(q) || (v.plat && (v.plat.name.toLowerCase().includes(q) || v.plat.page.toLowerCase().includes(q))) || (v.text || '').toLowerCase().includes(q));
+  const vids = [...localMedia, ...list].filter((v) => !q || (v.name || '').toLowerCase().includes(q) || (v.url || '').toLowerCase().includes(q) || (v.plat && (v.plat.name.toLowerCase().includes(q) || v.plat.page.toLowerCase().includes(q))) || (v.text || '').toLowerCase().includes(q));
   let pageHost = '';
   try { pageHost = new URL(currentTab.url).hostname.replace(/^www\./, ''); } catch (e) { /* rien */ }
   for (const v of vids) {
     const li = el('li', 'card vid-card' + (showThumbs ? '' : ' no-thumb'));
     const th = vThumbBox(v, showThumbs, 'vid-poster');
-    th.title = 'Ouvrir la fiche vidéo';
+    const what = v.audio ? 'Fiche audio' : 'Fiche vidéo';
+    th.title = 'Ouvrir la ' + what.toLowerCase();
     th.addEventListener('click', () => openVideo(v));
     const info = el('div', 'info');
     const name = el('div', 'name', vLabel(v));
@@ -474,14 +481,33 @@ function renderVideos(list, q, showThumbs) {
     if (v.text && v.text !== vLabel(v)) info.append(el('div', 'alt', '« ' + v.text + ' »'));
     info.append(vChips(v, pageHost));
     const actions = el('div', 'vid-actions');
-    actions.append(miniBtn('Fiche vidéo', 'Lecteur, métadonnées et images clés, dans la fenêtre Uatu', () => openVideo(v), 'primary'));
-    if (v.path) actions.append(miniBtn('Montrer', 'Défiler jusqu\'à la vidéo dans la page et l\'encadrer', () => revealImage(v, 'video')));
-    if (page) actions.append(miniBtn('Ouvrir', 'Ouvre la vidéo dans un nouvel onglet Safari', () => openBeside(page)));
+    actions.append(miniBtn(what, v.audio ? 'Lecteur, forme d\'onde et morse, dans la fenêtre Uatu' : 'Lecteur, métadonnées, son et images clés, dans la fenêtre Uatu', () => openVideo(v), 'primary'));
+    if (v.path) actions.append(miniBtn('Montrer', 'Défiler jusqu\'à cet élément dans la page et l\'encadrer', () => revealImage(v, v.kind === 'audio' ? 'audio' : 'video')));
+    if (page) actions.append(miniBtn('Ouvrir', 'Ouvre le fichier ou la page dans un nouvel onglet Safari', () => openBeside(page)));
+    if (page) actions.append(UATU_KEEP.button((v.audio ? 'Son ' : 'Vidéo ') + vLabel(v), page));
+    if (v.local) actions.append(miniBtn('Retirer', 'Retire ce fichier de la liste (il reste sur ton Mac)', () => { localMedia.splice(localMedia.indexOf(v), 1); URL.revokeObjectURL(v.url); blobCache.delete(v.url); soundCache.delete(v.url); render(); }));
     const foot = el('div', 'card-foot'); foot.append(actions);
     li.append(th, info, foot);
     box.append(li);
   }
   return vids.length;
+}
+
+// --- Fichiers du Mac : lus ici, jamais envoyés ---
+const localMedia = [];
+function addLocalMedia(files) { // [[fichier, résultat de sniffFile], …]
+  let first = null;
+  for (const [f, t] of files) {
+    const v = { url: URL.createObjectURL(f), kind: 'local', local: true, name: f.name, ext: t.ext, isFile: true, audio: t.kind === 'audio', plat: null };
+    blobCache.set(v.url, f);
+    if (ISO_FILE.test(vPath(v))) f.arrayBuffer().then((b) => { const n = UATU_MP4.fpsOf(new Uint8Array(b)); if (n) fpsCache.set(v.url, n); }).catch(() => {});
+    localMedia.unshift(v);
+    first = first || v;
+  }
+  if (!first) return;
+  openSec('videos');
+  render();
+  openVideo(first);
 }
 
 // --- Fiche vidéo (dans le panneau, comme la fiche Exiftool) ---
@@ -490,10 +516,11 @@ let playerBlobUrl = null;
 function closeVideo() {
   if (!videoDetailOpen) return;
   videoDetailOpen = false;
-  const pv = $('#vdetail-body video'); if (pv) pv.pause();
+  const pv = $('#vdetail-body video, #vdetail-body audio'); if (pv) pv.pause();
   $('#vdetail-body').textContent = '';
   if (playerBlobUrl) { URL.revokeObjectURL(playerBlobUrl); playerBlobUrl = null; }
   $('#vdetail').hidden = true;
+  if (mailShown()) { $('#mdetail').hidden = false; return; } // ouvert depuis une fiche mail
   $('#list-wrap').hidden = false;
   $('#view-images').classList.remove('detail-open');
 }
@@ -504,6 +531,7 @@ function openVideo(v) {
   const name = vLabel(v);
   $('#vdetail-name').textContent = name;
   $('#list-wrap').hidden = true;
+  $('#mdetail').hidden = true;
   $('#vdetail').hidden = false;
   $('#view-images').classList.add('detail-open');
   const body = $('#vdetail-body');
@@ -512,13 +540,20 @@ function openVideo(v) {
   let pageHost = '';
   try { pageHost = new URL(currentTab.url).hostname.replace(/^www\./, ''); } catch (e) { /* rien */ }
   const page = vPage(v);
-  const fileUrl = !isStream(v) && v.isFile ? new URL(v.url) : null;
+  if (playerBlobUrl) { URL.revokeObjectURL(playerBlobUrl); playerBlobUrl = null; }
+  const fileUrl = !isStream(v) && v.isFile ? { pathname: vPath(v) } : null;
 
   // 1) Lecteur
   const player = el('div', 'vplayer');
-  let video = null;
+  let video = null, audio = null;
   const EMBEDS = { YouTube: (id) => 'https://www.youtube-nocookie.com/embed/' + id, Vimeo: (id) => 'https://player.vimeo.com/video/' + id, Dailymotion: (id) => 'https://www.dailymotion.com/embed/video/' + id };
-  if (fileUrl && FRAMEABLE.test(fileUrl.pathname)) {
+  if (v.audio && !isStream(v)) {
+    audio = el('audio', 'vplayer-audio');
+    audio.controls = true; audio.preload = 'metadata';
+    audio.src = blobCache.has(v.url) ? (playerBlobUrl = URL.createObjectURL(blobCache.get(v.url))) : v.url;
+    player.classList.add('audio');
+    player.append(audio);
+  } else if (fileUrl && FRAMEABLE.test(fileUrl.pathname)) {
     video = el('video', 'vplayer-video');
     video.controls = true; video.preload = 'metadata'; video.playsInline = true;
     if (v.poster) video.poster = v.poster;
@@ -531,7 +566,7 @@ function openVideo(v) {
     player.append(f);
   } else {
     const th = vThumbBox(v, true, 'vplayer-thumb');
-    th.append(el('p', 'vplayer-note', isStream(v) ? 'Vidéo lue en flux par la page : pas de lecteur possible ici. Utilise Montrer, ou yt-dlp.' : 'Lecteur non intégrable : utilise « Ouvrir ».'));
+    th.append(el('p', 'vplayer-note', isStream(v) ? (v.kind === 'audio' ? 'Son lu' : 'Vidéo lue') + ' en flux par la page : pas de lecteur possible ici. Utilise Montrer, ou yt-dlp.' : 'Lecteur non intégrable : utilise « Ouvrir ».'));
     player.append(th);
   }
   const head = el('div', 'vhead');
@@ -585,7 +620,7 @@ function openVideo(v) {
   const acts = el('div', 'vid-actions');
   const t = vThumb(v);
   if (t && /^https?:/.test(t)) acts.append(miniBtn('Miniature → Exiftool', 'Ouvre l\'image d\'aperçu dans Exiftool (et recherche inversée)', () => openViewer(t, { name: name + ' · miniature' })));
-  if (v.path) acts.append(miniBtn('Montrer', 'Défiler jusqu\'à la vidéo dans la page et l\'encadrer', () => revealImage(v, 'video')));
+  if (v.path) acts.append(miniBtn('Montrer', 'Défiler jusqu\'à cet élément dans la page et l\'encadrer', () => revealImage(v, v.kind === 'audio' ? 'audio' : 'video')));
   if (page) acts.append(miniBtn('Ouvrir', 'Ouvre la vidéo dans un nouvel onglet Safari', () => openBeside(page)));
   if (page) acts.append(miniBtn('Copier l\'URL', page, () => { navigator.clipboard.writeText(page); flash('URL copiée.'); }));
   const dl = page || (currentTab && currentTab.url);
@@ -605,7 +640,20 @@ function openVideo(v) {
     if (videoMetaCache.has(v.url)) { b.hidden = true; readVideoMeta(v, row); }
   }
 
-  // 4) Images clés
+  // 4) Son : fichier direct seulement (pas les plateformes ni les flux)
+  const media = audio || video;
+  if (media) {
+    body.append(soundSection(v, media, async () => {
+      // Fichier déjà téléchargé pour l'analyse : le lecteur passe sur cette copie, pour se déplacer partout dedans.
+      if (playerBlobUrl || !blobCache.has(v.url) || !media.isConnected) return;
+      const t = media.currentTime;
+      playerBlobUrl = URL.createObjectURL(blobCache.get(v.url));
+      media.src = playerBlobUrl;
+      if (t) media.addEventListener('loadedmetadata', () => { media.currentTime = t; }, { once: true });
+    }));
+  }
+
+  // 5) Images clés
   if ((v.plat && v.plat.keyframes) || (fileUrl && FRAMEABLE.test(fileUrl.pathname))) {
     const out = el('div', 'doc-out'); out.hidden = true;
     const row = { out, busy: false };

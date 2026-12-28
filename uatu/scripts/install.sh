@@ -15,10 +15,20 @@ if ! xcrun --find safari-web-extension-converter >/dev/null 2>&1; then
   exit 1
 fi
 
+if [[ ! -f extension/lib/whisper/model/onnx/decoder_model_merged.onnx ]]; then
+  echo "Modèle de transcription absent (trop gros pour le dépôt GitHub) : lance d'abord ./scripts/get-model.sh."
+  echo "Sans lui, tout marche sauf « Transcrire ». On continue."
+fi
+
 echo "1/4 Projet Xcode (régénéré à chaque fois pour prendre en compte les fichiers ajoutés)…"
 xcrun safari-web-extension-converter extension \
   --project-location xcode --app-name Uatu --bundle-identifier "$BUNDLE_ID" \
   --swift --macos-only --no-open --no-prompt --force >/dev/null
+# Dossier du carnet : la partie Mac (native/) remplace les fichiers vides du convertisseur.
+cp native/AppDelegate.swift xcode/Uatu/Uatu/AppDelegate.swift
+cp native/SafariWebExtensionHandler.swift "xcode/Uatu/Uatu Extension/SafariWebExtensionHandler.swift"
+# L'extension ouvre uatu:// pour que l'app affiche le choix du dossier.
+plutil -replace CFBundleURLTypes -json '[{"CFBundleURLName":"com.skg.Uatu.carnet","CFBundleURLSchemes":["uatu"]}]' xcode/Uatu/Uatu/Info.plist
 
 echo "2/4 Icône de l'app ($LOGO)…"
 APPICON=$(find xcode -path '*AppIcon.appiconset' -type d -not -path '*/build/*' | head -1)
@@ -29,11 +39,14 @@ for sz in 16 32 128 256 512; do
   done
 done
 
+VERSION=$(sed -nE 's/.*"version": *"([^"]+)".*/\1/p' extension/manifest.json)
 echo "3/4 Compilation (signature locale)…"
 PROJ=$(find xcode -name 'Uatu.xcodeproj' -maxdepth 3 | head -1)
 xcodebuild -project "$PROJ" -scheme Uatu -configuration Release \
   -derivedDataPath "$ROOT/xcode/build" \
   CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
+  CODE_SIGN_ENTITLEMENTS="$ROOT/native/Uatu.entitlements" ENABLE_USER_SELECTED_FILES=readwrite \
+  MACOSX_DEPLOYMENT_TARGET=14.0 ARCHS=arm64 MARKETING_VERSION="$VERSION" \
   -quiet build
 
 echo "4/4 Installation dans ~/Applications…"
@@ -51,5 +64,5 @@ open -gj ~/Applications/Uatu.app  # en arrière-plan, caché : il suffit que Saf
 
 echo
 echo "Uatu installé : ~/Applications/Uatu.app"
-echo "Dans Safari : menu Développement > « Autoriser les extensions non signées » (à chaque lancement de Safari),"
+echo "Dans Safari : Réglages > Développeur > « Autoriser les extensions non signées » (à chaque lancement de Safari),"
 echo "puis Réglages > Extensions > cocher Uatu. Après une mise à jour, recharger les pages ouvertes."

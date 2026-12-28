@@ -6,20 +6,27 @@
 <link rel="icon" href="../icons/icon-32.png">
 <link rel="stylesheet" href="../lib/uatu.css">
 <link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="retouch.css">
 </head>
 <body>
 <header class="bar">
   <img src="../icons/icon-128.png" alt="" class="logo">
   <h1><b>UATU</b>analyse d'image</h1>
   <div class="spacer"></div>
-  <label class="button-like"><input type="file" id="file" accept="image/*,.heic,.heif,.tif,.tiff,.dng,.cr2,.nef,.arw" hidden>Ouvrir un fichier…</label>
+  <label class="button-like"><input type="file" id="file" hidden>Ouvrir un fichier…</label>
 </header>
 
-<div id="drop" class="drop">Glisse une image ici, colle-la (⌘V) ou ouvre un fichier.</div>
+<label id="drop" class="drop" for="file">Glisse un fichier ici, ou clique pour le choisir : image, son, vidéo, PDF, Office, mail (.eml), trace ou carte (GPX, KML, GeoJSON).<br>Une image peut aussi être collée (⌘V).</label>
 
 <main id="main" hidden>
   <aside class="left">
     <img id="preview" alt="Aperçu">
+    <div id="img-tools" class="img-tools" hidden>
+      <button type="button" id="rt-open" title="Recadrer, éclaircir, redresser, lire un QR code, puis chercher l'image ou une zone"><svg viewBox="0 0 16 16"><path d="M2 5h7M12 5h2M2 11h2M7 11h7"/><circle cx="10.5" cy="5" r="1.6"/><circle cx="5.5" cy="11" r="1.6"/></svg><span>Retoucher</span></button>
+      <button type="button" id="qr-read" title="Lit les QR codes et codes-barres de l'image, sur ton Mac"><svg viewBox="0 0 16 16"><path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h1.5v1.5M14 10v1M10 14h1M13 13.5h1"/></svg><span>Lire un QR code</span></button>
+    </div>
+    <div id="qr-codes" class="rt-codes" hidden></div>
+    <div id="qr-msg" class="qr-msg" hidden><span id="qr-note" class="small muted" aria-live="polite"></span><button type="button" id="qr-retouch" hidden>Essayer en mode retouche</button></div>
     <div id="thumb-wrap" hidden>
       <h3>Miniature EXIF intégrée</h3>
       <img id="thumb" alt="Miniature intégrée">
@@ -28,7 +35,9 @@
     <h3>Recherche inversée</h3>
     <div id="reverse" class="reverse"></div>
     <p id="reverse-note" class="small muted"></p>
-    <h3>Retouche · ELA (local)</h3>
+    <details class="fold" id="fold-retouche">
+    <summary><h3>Retouche et IA</h3><span class="fold-hint">ELA en local, sites de détection</span></summary>
+    <h4>ELA (local)</h4>
     <div class="ela">
       <p class="small muted">Error Level Analysis : l'image est recompressée en JPEG sur ton Mac, puis comparée à l'originale. Les zones retouchées ou collées ressortent souvent plus claires que le reste. Rien n'est envoyé.</p>
       <div class="ela-controls">
@@ -40,9 +49,10 @@
       <p id="ela-status" class="small muted"></p>
     </div>
 
-    <h3>IA et retouche · sites externes</h3>
+    <h4>IA et retouche · sites externes</h4>
     <p class="small muted">Hive, AI or Not et Sightengine détectent les images générées par IA ; FotoForensics et Forensically vont plus loin sur la retouche. Ils demandent d'envoyer l'image : ils s'ouvrent dans Safari, glisse-la dans leur page. Leurs verdicts sont des indices, pas des preuves.</p>
     <div class="links" id="ai-links"></div>
+    </details>
 
     <h3 id="aperi-title">Stéganographie · Aperi'Solve</h3>
     <div id="aperi" class="aperi">
@@ -65,6 +75,12 @@
     <h2>Fichier</h2>
     <table id="file-info" class="kv"></table>
 
+    <div id="gif-block" hidden>
+      <h2>Images du GIF</h2>
+      <p id="gif-summary" class="small"></p>
+      <div id="gif-viewer"></div>
+    </div>
+
     <div id="gps-block" hidden>
       <h2>Position GPS</h2>
       <table id="gps" class="kv"></table>
@@ -72,7 +88,8 @@
     </div>
 
     <div id="sun-block" hidden>
-      <h2>Soleil et ombres</h2>
+      <details class="fold" id="fold-sun">
+      <summary><h2>Soleil et ombres</h2><span class="fold-hint">SunCalc, ShadeMap</span></summary>
       <p id="sun-when" class="small"></p>
       <div id="sun-date-wrap" class="sun-place" hidden>
         <div class="sun-dt">
@@ -94,6 +111,7 @@
         <button type="button" id="btn-shademap">ShadeMap</button>
       </div>
       <p id="sun-note" class="small muted"></p>
+      </details>
     </div>
 
     <h2>Points clés</h2>
@@ -114,10 +132,100 @@
   </section>
 </main>
 
+<section id="retouch" class="rt" hidden>
+  <div class="rt-row">
+    <button type="button" id="rt-back" title="Revenir à la fiche Exiftool (Échap)">‹ Fiche</button>
+    <span class="gap"></span>
+    <button type="button" id="rt-peek" title="Maintenir pour voir l'image sans les réglages">Original</button>
+    <button type="button" id="rt-undo" class="sq" title="Annuler (⌘Z)" aria-label="Annuler"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 3 6l3 3"/><path d="M3 6h6a4 4 0 0 1 0 8H6"/></svg></button>
+    <button type="button" id="rt-redo" class="sq" title="Rétablir (⇧⌘Z)" aria-label="Rétablir"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3 3 3-3 3"/><path d="M13 6H7a4 4 0 0 0 0 8h3"/></svg></button>
+    <button type="button" id="rt-reset" title="Repartir de l'image d'origine">Réinitialiser</button>
+  </div>
+  <div id="rt-stage" class="rt-stage" tabindex="0" aria-label="Image à retoucher : glisser pour choisir une zone">
+    <canvas id="rt-canvas"></canvas>
+    <svg id="rt-quads"></svg>
+    <div id="rt-sel" class="rt-sel" hidden><i data-h="n"></i><i data-h="s"></i><i data-h="w"></i><i data-h="e"></i><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
+    <div id="rt-warp" class="rt-warp" hidden><svg><path id="rt-warp-shade" fill-rule="evenodd"/><path id="rt-warp-line"/></svg><i data-w="4"></i><i data-w="5"></i><i data-w="6"></i><i data-w="7"></i><i data-w="0"></i><i data-w="1"></i><i data-w="2"></i><i data-w="3"></i></div>
+    <span id="rt-dims" class="rt-dims"></span>
+    <div class="rt-tools" role="group" aria-label="Outil">
+      <button type="button" id="rt-tool-zone" aria-pressed="true" title="Glisser sur l'image choisit une zone"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1" stroke-dasharray="2.6 2"/></svg>Zone</button>
+      <button type="button" id="rt-tool-hand" aria-pressed="false" title="Glisser déplace l'image (aussi : deux doigts sur le trackpad, ou les flèches)"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/></svg>Déplacer</button>
+    </div>
+    <button type="button" id="rt-fit" class="rt-fit" title="Remettre l'image au centre, à la taille du cadre (⌘0)" hidden>Recentrer</button>
+    <div class="rt-zoom">
+      <button type="button" id="rt-out" title="Dézoomer" aria-label="Dézoomer">−</button>
+      <span id="rt-pct" class="rt-pct"></span>
+      <button type="button" id="rt-in" title="Zoomer (ou pincer sur le trackpad)" aria-label="Zoomer">+</button>
+    </div>
+  </div>
+  <div class="rt-row">
+    <button type="button" id="rt-crop" title="Glisse sur l'image pour choisir une zone, puis recadre (Entrée)"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1v11h11"/><path d="M1 4h11v11"/></svg>Recadrer</button>
+    <button type="button" id="rt-deform" title="Tirer les coins et les bords de l'image, ou remettre de face un panneau vu de biais"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5 13 2v12L3 11.5z"/><path d="M3 7.5 13 8"/></svg>Déformer</button>
+    <button type="button" id="rt-left" class="sq" title="Pivoter à gauche" aria-label="Pivoter à gauche"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v4h4"/><path d="M3.5 7A5.2 5.2 0 1 1 3 10"/></svg></button>
+    <button type="button" id="rt-right" class="sq" title="Pivoter à droite" aria-label="Pivoter à droite"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3v4H9"/><path d="M12.5 7A5.2 5.2 0 1 0 13 10"/></svg></button>
+    <button type="button" id="rt-mirror" class="sq" title="Miroir (texte à l'envers, selfie)" aria-label="Miroir"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12"/><path d="M6 4 1.5 12H6zM10 4l4.5 8H10z"/></svg></button>
+  </div>
+  <div id="rt-warp-bar" class="rt-warp-bar" hidden>
+    <div class="rt-row">
+      <div class="rt-modes" role="group" aria-label="Façon de déformer">
+        <button type="button" id="rt-warp-pull" aria-pressed="true">Tirer</button>
+        <button type="button" id="rt-warp-flat" aria-pressed="false">Mettre à plat</button>
+      </div>
+      <span class="gap"></span>
+      <button type="button" id="rt-warp-no" title="Échap">Annuler</button>
+      <button type="button" id="rt-warp-ok" class="primary" title="Entrée">Appliquer</button>
+    </div>
+    <p id="rt-warp-help" class="small muted"></p>
+  </div>
+  <div id="rt-codes" class="rt-codes" hidden></div>
+  <div class="rt-row">
+    <button type="button" id="rt-auto" title="Éclaircit une image sombre ou terne en un clic, d'après la zone choisie s'il y en a une"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>Lumière auto</button>
+    <button type="button" id="rt-scan" title="Lit les QR codes et codes-barres de l'image, ou de la zone choisie"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h1.5v1.5M14 10v1M10 14h1M13 13.5h1"/></svg>Lire un QR code</button>
+    <span class="gap"></span>
+    <button type="button" id="rt-fine" class="ghost" aria-expanded="false" title="Régler à la main les parties sombres, moyennes et claires">Réglages fins</button>
+  </div>
+  <div id="rt-levels-box" class="rt-levels-box" hidden>
+    <div id="rt-levels" class="rt-levels">
+      <canvas id="rt-hist" width="256" height="40"></canvas>
+      <span id="rt-black" class="rt-h" role="slider" tabindex="0" aria-label="Point noir" aria-valuemin="0" aria-valuemax="255"></span>
+      <span id="rt-white" class="rt-h" role="slider" tabindex="0" aria-label="Point blanc" aria-valuemin="0" aria-valuemax="255"></span>
+      <span id="rt-gamma" class="rt-h" role="slider" tabindex="0" aria-label="Tons moyens" aria-valuemin="0.1" aria-valuemax="5"></span>
+    </div>
+    <div class="rt-legend"><span>▲ Sombres</span><span>▲ Moyens</span><span>▲ Clairs</span></div>
+    <p class="small muted">Le relief montre combien de pixels sont sombres (à gauche) ou clairs (à droite). Rapproche les repères du relief pour mieux voir les détails.</p>
+  </div>
+  <div class="rt-sliders">
+    <label title="Double-clic : remettre à zéro">Luminosité <output id="rt-light-v"></output><input id="rt-light" type="range" min="-100" max="100" value="0"></label>
+    <label title="Double-clic : remettre à zéro">Contraste <output id="rt-contrast-v"></output><input id="rt-contrast" type="range" min="-100" max="100" value="0"></label>
+    <label title="Double-clic : remettre à zéro">Netteté <output id="rt-sharp-v"></output><input id="rt-sharp" type="range" min="0" max="100" value="0"></label>
+    <label title="Double-clic : remettre à zéro">Redresser <output id="rt-angle-v"></output><input id="rt-angle" type="range" min="-45" max="45" step="0.5" value="0"></label>
+  </div>
+  <div class="rt-ris">
+    <div class="rt-row"><h3>Recherche inversée</h3><span id="rt-target" class="chip"></span></div>
+    <div class="rt-row">
+      <button type="button" id="rt-lens">RIS GG Lens</button>
+      <button type="button" id="rt-yandex">RIS Yandex</button>
+      <button type="button" id="rt-bing">RIS Bing</button>
+      <button type="button" id="rt-tineye">RIS TinEye</button>
+      <button type="button" id="rt-all" class="primary">RIS ALL</button>
+      <span class="gap"></span>
+      <button type="button" id="rt-copy" title="Copie l'image retouchée, ou la zone choisie">Copier</button>
+      <button type="button" id="rt-save" title="Enregistre l'image retouchée, ou la zone choisie, dans Téléchargements">↓ PNG</button>
+    </div>
+    <p id="rt-note" class="small muted rt-note" aria-live="polite"></p>
+  </div>
+</section>
+
+<script src="../lib/gifframes.js"></script>
+<script src="../lib/zip.js"></script>
 <script src="../lib/engines.js"></script>
 <script src="../lib/exifr.js"></script>
 <script src="analysis.js"></script>
 <script src="../site/geocodes.js"></script>
+<script src="codes.js"></script>
+<script src="warp.js"></script>
+<script src="retouch.js"></script>
+<script src="../lib/keep.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

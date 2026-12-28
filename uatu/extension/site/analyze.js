@@ -10,6 +10,7 @@
   const PARAMS = new URLSearchParams(location.search);
   const EMBED = PARAMS.get('embed') === '1';
   if (EMBED) document.documentElement.classList.add('embed');
+  const toPanel = (msg) => { if (EMBED && window.parent !== window) window.parent.postMessage(msg, location.origin); };
   // Trouvailles « sensibles » : pastille cramoisie quand il y en a.
   const SENSITIVE = new Set(['sec-contacts', 'sec-comments', 'sec-hidden']);
   const SENSITIVE_COUNTS = new Set(['n-emails', 'n-phones', 'n-comments', 'n-hidden']);
@@ -22,6 +23,7 @@
     clearTimeout(statusTimer);
     el.textContent = msg || '';
     el.className = 'status' + (kind ? ' ' + kind : '') + (msg ? ' show' : '');
+    if (EMBED && msg) toPanel({ type: 'uatu-site:status', msg, kind: kind || '' });
     if (msg && kind === 'ok') statusTimer = setTimeout(() => el.classList.remove('show'), 4000);
   }
 
@@ -39,6 +41,8 @@
     return el;
   }
 
+  // « + » : envoie l'info dans la note ouverte du carnet, avec le site d'où elle vient. Rien hors du panneau.
+  const keep = (label, value) => { const host = VD.hostOf(state.tab.url); return UATU_KEEP.button(label + (host ? ' sur ' + host.replace(/^www\./, '') : ''), value); };
   function copyButton(getText) {
     return h('button', { type: 'button', class: 'ghost mini', onclick: async (e) => {
       try { await navigator.clipboard.writeText(getText()); e.target.textContent = 'Copié'; }
@@ -171,6 +175,7 @@
         frameBadge(c.frame),
         c.where ? h('code', { class: 'path' }, c.where) : null,
         c.inDom && c.where && c.where !== '(document)' ? showButton(c.frame, c.where) : null,
+        keep('Commentaire HTML', c.text),
         copyButton(() => c.text)),
       h('pre', { class: 'code' }, c.text)
     ), 'Aucun commentaire HTML.');
@@ -190,6 +195,7 @@
           h('code', { class: 'path' }, x.path),
           showButton(x.frame, x.path),
           x.html ? h('button', { type: 'button', class: 'ghost mini', onclick: (e) => { html.hidden = !html.hidden; e.target.textContent = html.hidden ? 'HTML' : 'Replier'; } }, 'HTML') : null,
+          keep('Élément masqué <' + x.tag + '>', [attrs, x.text].filter(Boolean).join('\n')),
           copyButton(() => [x.path, attrs, x.text].filter(Boolean).join('\n'))),
         attrs ? h('pre', { class: 'code attrs' }, attrs) : null,
         x.text ? h('pre', { class: 'code' }, x.text) : null,
@@ -227,6 +233,7 @@
           h('span', { class: 'chip' + (host && VD.registrable(host) !== VD.registrable(pageHost) ? ' danger' : ' accent') }, host || '?'),
           s.integrity ? h('span', { class: 'chip' }, 'SRI') : null,
           frameBadge(s.frame),
+          keep('Script externe', s.src),
           copyButton(() => s.src)),
         h('pre', { class: 'code' }, s.src));
     }, 'Aucun script externe.');
@@ -236,7 +243,7 @@
     const top = state.frames.find((f) => f.isTop);
     const items = top ? top.meta.filter((m) => !/^generator$/i.test(m.key)) : []; // generator : affiché dans « Identifiants cachés »
     renderList('meta', 'n-meta', items, (m) => h('div', { class: 'item kv' },
-      h('code', { class: 'k' }, m.key || '(sans nom)'), h('span', { class: 'v' }, m.value)), 'Aucune balise meta.');
+      h('code', { class: 'k' }, m.key || '(sans nom)'), h('span', { class: 'v' }, m.value, ' ', keep('Meta ' + (m.key || 'sans nom'), m.value))), 'Aucune balise meta.');
   }
 
   function renderSummary() {
@@ -247,11 +254,12 @@
       ...((state.geo || []).length ? [['sec-geo', 'Lieux', state.geo.length]] : []),
       ...((state.biz || []).length ? [['sec-biz', 'Entreprises', state.biz.length]] : []),
       ...((state.wallets || []).length ? [['sec-wallets', 'Crypto', state.wallets.length]] : []),
-      ['sec-meta', 'Meta', +$('n-meta').textContent], ['sec-dns', 'Domaine', null], ['sec-archives', 'Archives', null], ['sec-files', 'Fichiers', null], ['sec-contacts', 'Contacts et liens', (state.emails || []).length + (state.phones || []).length + (state.socials || []).length],
-      ['sec-ids', 'Infos cachées', state.idsCount || 0],
+      ['sec-contacts', 'Contacts et liens', (state.emails || []).length + (state.phones || []).length + (state.socials || []).length],
+      ['sec-ids', 'Infos cachées', state.idsCount || 0], ['sec-meta', 'Meta', +$('n-meta').textContent], ['sec-files', 'Fichiers', null], ['sec-dns', 'Domaine', null], ['sec-archives', 'Archives', null],
       ['sec-comments', 'Commentaires', +$('n-comments').textContent], ['sec-hidden', 'Masqués', n('hidden')],
       ['sec-inline', 'Scripts inline', n('inlineScripts')], ['sec-external', 'Externes', n('externalScripts')]
     ];
+    toPanel({ type: 'uatu-site:summary', links: links.map(([id, label, c]) => ({ id, label, n: c, hot: c > 0 && SENSITIVE.has(id) })) });
     nav.replaceChildren(...links.map(([id, label, c]) => h('a', { href: '#' + id, onclick: () => setCollapsed(id, false) }, label, c != null ? h('span', { class: 'chip' + (c > 0 ? (SENSITIVE.has(id) ? ' danger' : ' accent') : '') }, String(c)) : null)));
   }
 
@@ -298,6 +306,7 @@
             h('span', { class: 'tools' },
               h('button', { type: 'button', class: 'ghost mini pivot-btn', title: 'Epieos, Have I Been Pwned, recherche exacte, commandes', onclick: toggle }, 'Pivots'),
               c.locs.length ? showCycleButton(c.locs, c.value) : null,
+              keep(key === 'emails' ? 'Mail' : 'Téléphone', c.value),
               copyButton(() => c.value))),
           details);
         return item;
@@ -336,6 +345,7 @@
           hidden ? h('span', { class: 'chip danger' }, 'lien masqué') : null,
           h('span', { class: 'tools' },
             l.locs.length ? showButton(l.locs[0].frame, l.locs[0].path) : null,
+            keep('Lien', l.href),
             copyButton(() => l.href))),
         l.texts.length ? h('div', { class: 'linktext' }, l.texts.join(' · ')) : null);
     };
@@ -373,6 +383,7 @@
             h('span', { class: 'linktext', title: texts.join(' · ') }, texts.join(' · ')),
             h('span', { class: 'tools' },
               l.locs.length ? showButton(l.locs[0].frame, l.locs[0].path) : null,
+              keep(net.name, l.href),
               copyButton(() => l.href)));
         }))));
     }
@@ -419,9 +430,9 @@
           h('span', { class: 'chip accent' }, r.kind),
           h('strong', { class: 'geoval', title: r.raw }, short),
           hidden ? h('span', { class: 'chip danger' }, 'masqué') : null,
-          h('span', { class: 'tools' }, r.locs.length ? showCycleButton(r.locs, '') : null, copyButton(() => r.raw))),
+          h('span', { class: 'tools' }, r.locs.length ? showCycleButton(r.locs, '') : null, EMBED ? UATU_KEEP.raw(UATU_KEEP.place(r)) : null, copyButton(() => r.raw))),
         h('div', { class: 'idsrc' }, (r.lat != null ? `${r.lat.toFixed(6)}, ${r.lon.toFixed(6)} · ` : r.w3w ? 'what3words ne se décode qu\'en ligne · ' : '') + 'trouvé dans : ' + r.sources.join(', ')),
-        h('div', { class: 'pv' }, ...G.mapLinks(r).map((m) => h('button', { type: 'button', class: 'ghost mini', title: m.url, onclick: () => openInTargetWindow([m.url]) }, m.name)),
+        h('div', { class: 'pv' }, EMBED ? h('button', { type: 'button', class: 'mini', title: 'Montrer ce lieu sur ta carte, sans quitter la page', onclick: () => toPanel({ type: 'uatu-site:locate', q: r.raw }) }, 'Sur la carte') : null, ...G.mapLinks(r).map((m) => h('button', { type: 'button', class: 'ghost mini', title: m.url, onclick: () => openInTargetWindow([m.url]) }, m.name)),
           r.lat != null ? h('button', { type: 'button', class: 'mini', title: 'Décimal, DMS, plus code, geohash, MGRS, Maidenhead', onclick: (e) => { const t = e.currentTarget.closest('.georow').querySelector('.conv'); t.hidden = !t.hidden; } }, 'Conversions') : null),
         r.lat != null ? h('table', { class: 'conv', hidden: 'hidden' }, ...G.convert(r.lat, r.lon).map(([k, v]) => h('tr', null, h('td', null, k), h('td', { class: 'v' }, v), h('td', { class: 'c' }, copyButton(() => v))))) : null);
     }));
@@ -450,7 +461,7 @@
           h('span', { class: 'chip accent' }, r.label),
           h('code', { class: 'bizval', title: r.value }, r.kind === 'siren' ? r.value.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : r.kind === 'siret' ? r.value.replace(/(\d{3})(\d{3})(\d{3})(\d{5})/, '$1 $2 $3 $4') : r.value),
           hidden ? h('span', { class: 'chip danger' }, 'masqué') : null,
-          h('span', { class: 'tools' }, r.locs.length ? showCycleButton(r.locs, r.raw) : null, copyButton(() => r.value))),
+          h('span', { class: 'tools' }, r.locs.length ? showCycleButton(r.locs, r.raw) : null, keep(r.label, r.value), copyButton(() => r.value))),
         r.pivots.length ? h('div', { class: 'pv' }, ...r.pivots.flatMap((p, i, a) => [p.testnet && !(a[i - 1] || {}).testnet ? h('span', { class: 'idsrc', title: 'Même format d\'adresse sur les réseaux de test' }, '· réseaux de test :') : null, h('button', { type: 'button', class: 'ghost mini', title: p.title || p.url, onclick: () => openInTargetWindow([p.url]) }, p.name)].filter(Boolean))) : h('div', { class: 'idsrc' }, 'Monero : pas d\'explorateur public par adresse (chaîne confidentielle).'));
     };
     for (const [sec, n, box, list] of [['sec-biz', 'n-biz', 'biz', state.biz], ['sec-wallets', 'n-wallets', 'wallets', state.wallets]]) {
@@ -509,7 +520,7 @@
           h('span', { class: 'tools' }, n.raw ? srcBtn : null, n.raw ? copyButton(() => n.raw) : null)),
         h('div', { class: 'jl' }, ...n.fields.map(([k, v]) => h('div', { class: 'kv' },
           h('span', { class: 'k', title: 'Champ « ' + k + ' »' }, LD_LABELS[k] || k, LD_LABELS[k] ? h('code', null, k) : null),
-          h('span', { class: 'v' }, v)))),
+          h('span', { class: 'v' }, v, ' ', keep(LD_LABELS[k] || k, v))))),
         srcPre);
     });
 
@@ -533,7 +544,7 @@
         h('div', { class: 'meta' },
           h('strong', null, fmtDate(x.d, x.value)),
           h('span', { class: 'dlabel' }, x.label || dateLabel(x.key, x.where)),
-          h('span', { class: 'tools' }, x.path ? showButton(x.frame, x.path) : null, srcBtn, copyButton(() => x.value))),
+          h('span', { class: 'tools' }, x.path ? showButton(x.frame, x.path) : null, srcBtn, keep(x.label || dateLabel(x.key, x.where), fmtDate(x.d, x.value)), copyButton(() => x.value))),
         h('div', { class: 'idsrc' }, 'Trouvée dans : ' + dateWhere(x)),
         srcPre);
     });
@@ -548,7 +559,7 @@
           h('code', { class: 'idval' }, a.id),
           h('span', { class: 'idkind' }, def.label),
           a.hidden ? h('span', { class: 'chip danger' }, 'masqué') : null,
-          h('span', { class: 'tools' }, a.path ? showButton(a.frame, a.path) : null, srcBtn, copyButton(() => a.id))),
+          h('span', { class: 'tools' }, a.path ? showButton(a.frame, a.path) : null, srcBtn, keep(def.label, a.id), copyButton(() => a.id))),
         h('div', { class: 'idsrc' }, def.what + ' · trouvé : ' + a.sources.join(', ')),
         h('div', { class: 'pv' }, h('span', { class: 'lbl' }, 'Pivots'), ...def.pivots(a.id).map((p) => h('button', { type: 'button', class: 'ghost mini', title: p.title || p.url, onclick: () => { if (p.copy) navigator.clipboard.writeText(a.id).then(() => setStatus(`« ${a.id} » copié : colle-le sur ${p.name}.`, 'ok'), () => {}); openInTargetWindow([typeof p.url === 'function' ? p.url(a.id) : p.url]); } }, p.name))),
         srcPre);
@@ -803,6 +814,15 @@
         }) }, 'Les 3 principaux'));
   }
 
+  let archDocs = null, archDiff = null;
+  // HTML actuel de la page ouverte, lu dans l'onglet : aucune requête au site
+  async function readOpenPage() {
+    const res = await api.scripting.executeScript({ target: { tabId: state.tab.id }, func: () => ({ url: location.href, html: document.documentElement ? document.documentElement.outerHTML : '' }) });
+    const p = res && res[0] && res[0].result;
+    if (!p || !p.html) throw new Error('page ouverte illisible');
+    if (self.UATU_ARCHIVES.cleanUrl(p.url) !== self.UATU_ARCHIVES.cleanUrl(state.tab.url)) throw new Error('l\'onglet a changé de page : rouvre Uatu dessus');
+    return p;
+  }
   function setupArchives() {
     const AR = self.UATU_ARCHIVES;
     $('arch-url').value = AR.originalUrl(state.tab.url) || AR.cleanUrl(state.tab.url);
@@ -821,8 +841,28 @@
         type: 'button', class: svc.id === 'wayback' && i === 0 ? 'primary' : null,
         title: l.on === 'domain' ? 'Sur le domaine' : 'Sur l\'URL',
         onclick: () => { const u = urlFor(l); if (u) openInTargetWindow([u]); }
-      }, l.name)))
+      }, l.name))),
+      svc.id === 'wayback' ? h('div', { id: 'arch-diff', class: 'ad' }) : null,
+      svc.id === 'wayback' ? h('div', { id: 'arch-docs', class: 'ad' }) : null
     )));
+    // Page ouverte (ou capture) comparée à une capture : archive.org seulement, sur clic
+    if (archDiff) archDiff.destroy();
+    archDiff = self.UATU_ARCHDIFF.mount($('arch-diff'), {
+      h, open: (u) => openInTargetWindow([u]), readPage: readOpenPage,
+      target: () => {
+        const url = $('arch-url').value.trim(), viewed = AR.originalUrl(state.tab.url);
+        return { url, live: !viewed && url === AR.cleanUrl(state.tab.url), ts: viewed ? (/\/web\/(\d{4,14})/.exec(state.tab.url) || [])[1] : '' };
+      }
+    });
+    // Documents archivés du domaine : une requête à archive.org, sur clic
+    if (archDocs) archDocs.destroy();
+    archDocs = self.UATU_ARCHDOCS.mount($('arch-docs'), {
+      h, open: (u) => openInTargetWindow([u]),
+      target: () => {
+        const domain = VD.hostOf('http://' + $('dns-domain').value.trim().replace(/^https?:\/\//i, ''));
+        return { domain, host: VD.hostOf(self.UATU_ARCHIVES.originalUrl(state.tab.url) || state.tab.url), isIp: VD.isIp(domain) };
+      }
+    });
   }
 
   // --- Agendas Google ---
@@ -1068,6 +1108,7 @@
     const btn = $('btn-capture');
     btn.disabled = true;
     btn.textContent = 'Capture…';
+    toPanel({ type: 'uatu-site:busy', on: true });
     setStatus('Capture en cours : l\'onglet analysé défile, ne touchez à rien…');
     const send = async (msg) => { const r = await api.runtime.sendMessage(msg); if (!r || !r.ok) throw new Error((r && r.error) || 'pas de réponse du service worker'); return r; };
     let m = null, slices = 0, kb = 0;
@@ -1117,6 +1158,7 @@
       if (m) { try { await api.runtime.sendMessage({ type: 'site:capture-end', tabId: state.tab.id, prev: m.prev, windowId: m.windowId }); } catch (e) { /* onglet fermé */ } }
       btn.disabled = false;
       btn.textContent = 'Big ScreenShot Scroll';
+      toPanel({ type: 'uatu-site:busy', on: false });
     }
   }
 
@@ -1214,8 +1256,9 @@
   }
 
   // --- Sections repliables (clic sur le titre). Commentaires et éléments masqués repliés par défaut. ---
-  const COLLAPSE_KEY = 'uatu-site-collapsed';
-  const DEFAULT_COLLAPSED = ['sec-comments', 'sec-hidden'];
+  // Dans le panneau, tout tient dans une seule liste : seuls les lieux, contacts, entreprises, portefeuilles et agendas sont ouverts d'office.
+  const COLLAPSE_KEY = EMBED ? 'uatu-page-collapsed' : 'uatu-site-collapsed';
+  const DEFAULT_COLLAPSED = EMBED ? ['sec-ids', 'sec-meta', 'sec-files', 'sec-dns', 'sec-archives', 'sec-comments', 'sec-hidden', 'sec-inline', 'sec-external'] : ['sec-comments', 'sec-hidden'];
   function loadCollapsed() {
     try { const v = JSON.parse(localStorage.getItem(COLLAPSE_KEY)); if (Array.isArray(v)) return new Set(v); } catch (e) { /* première fois */ }
     return new Set(DEFAULT_COLLAPSED);
@@ -1271,6 +1314,19 @@
       finally { $('btn-source').disabled = false; }
     });
     await start();
+  }
+
+  // Dans le panneau, l'iframe est haute comme son contenu et c'est « Cette page » qui défile : filtre, raccourcis,
+  // capture et export y sont, et passent par ces messages.
+  if (EMBED && window.parent !== window) {
+    new ResizeObserver(() => toPanel({ type: 'uatu-site:height', h: Math.ceil(document.body.getBoundingClientRect().height) })).observe(document.body);
+    window.addEventListener('message', (e) => {
+      if (e.source !== window.parent || e.origin !== location.origin || !e.data) return;
+      const d = e.data;
+      if (d.type === 'uatu-site:filter') { $('filter').value = String(d.q || ''); applyFilter(); }
+      else if (d.type === 'uatu-site:open' && $(d.id)) { setCollapsed(d.id, false); toPanel({ type: 'uatu-site:at', top: $(d.id).getBoundingClientRect().top }); }
+      else if (d.type === 'uatu-site:click' && ['btn-capture', 'btn-export', 'btn-export-md'].includes(d.id)) $(d.id).click();
+    });
   }
 
   // Le panneau parent peut changer de cible sans recharger l'iframe :

@@ -30,3 +30,20 @@ Générées par `../scripts/make_test_videos.sh videos` (ffmpeg + exiftool) : MP
 
 ## Capture (Big ScreenShot Scroll)
 `capture-appli.html` (seul `main` défile, en-tête/menu/pied fixes) et `capture-longue.html` (40 bandes de 1 000 px, parties de 16 000 px d'image : 3 en dpr 1, 5 en Retina).
+- `anim-flash.gif` : GIF animé de 5 images, l'image 3 dure 10 ms (flag{gif_10ms}).
+
+## Son et morse (videos/video-morse-cache.mp4)
+`videos/video-morse-cache.mp4` (morse à ~1 800 Hz sous la bande son : « LA CLE EST SOUS LE PONT »). Fichier fourni avec la fonction, section 1 ter.
+
+## Transcription (audio/parole-*)
+Générés avec `say -o` (voix déjà installées, rien joué) : `parole-fr.m4a` (Thomas), `parole-ja.mp3` (Kyoko, converti avec ffmpeg), `parole-ru.wav` (Milena, mono 16 kHz). Phrases inventées, texte attendu dans la section 1 quater.
+- `img/retouche-rue-sombre.jpg` : photo sombre et penchée (plaque RUE DES ARCHIVES + QR code) pour le mode Retoucher.
+- Lieux (section 7) : coordonnées mal tapées, distance/azimut (arrivées écrites « lat … et lon … » pour ne pas créer de lieux), pièges dates/parties/3D.
+
+## Mails .eml (mails/)
+`mail-piege.eml` et `mail-anonyme.eml`, fournis avec la fonction (inventés, domaines et IP d'exemple). Section 3 bis.
+- `img/retouche-panneau-biais.jpg` : panneau vu de biais pour Retoucher > Déformer > Mettre à plat.
+- Section 17 « Ajouter au carnet et localiser » : paragraphe et image à ajouter au carnet, trois cas à localiser (simple, trois points, sans hémisphère). Les consignes parlent des onglets « Cette page » et « Outils » et des boutons Carte et Carnet.
+- Section 18 « Fichiers à télécharger » : 7 liens et boutons (files/, get/77, export/9), dont un bouton sans adresse et un lien qui apparaît après « Ouvrir l'énoncé ». Fichiers factices.
+- Section 18 : photo-jeton.png (files/cd34/), nouvelle adresse à chaque clic, une seule carte attendue.
+- Section 19 « GPX, KML et CSV sur la carte » : copies de tests/cartes/ dans cartes/ (promenade.gpx, reperes.kml, lieux.csv, sans-position.csv, prefixe-non-declare.gpx, trajet-vitesses.gpx).

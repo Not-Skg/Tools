@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><Folder><name>Repères</name>
+<Placemark><name>Pont Neuf</name><Point><coordinates>2.3414,48.8571,0</coordinates></Point></Placemark>
+<Placemark><name>Île de la Cité</name><Polygon><outerBoundaryIs><LinearRing><coordinates>2.3405,48.8574 2.3440,48.8565 2.3525,48.8530 2.3520,48.8522 2.3480,48.8533 2.3420,48.8562 2.3405,48.8574</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+<Placemark><name>Passage horodaté</name><gx:Track><when>2026-12-20T15:00:00+01:00</when><when>2026-12-20T15:01:00+01:00</when><when>2026-12-20T15:02:00+01:00</when><gx:coord>2.3470 48.8530 36</gx:coord><gx:coord>2.3480 48.8534 36</gx:coord><gx:coord>2.3490 48.8537 37</gx:coord></gx:Track></Placemark>
+</Folder></Document></kml>

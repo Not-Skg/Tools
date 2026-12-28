@@ -1,6 +1,12 @@
 .DS_Store
+node_modules/
 # Projets Xcode et compilations générés par les scripts
 uatu/xcode/
 *.zip
-# Fichiers personnels de test (jamais publiés)
+# Modèle de transcription (fichiers > 100 Mo refusés par GitHub) : dans le zip des releases, voir uatu/scripts/get-model.sh
+uatu/extension/lib/whisper/model/onnx/
+# Fichiers personnels ou de CTF (jamais publiés)
 uatu/test-page/videos/perso-*
+uatu/test-page/audio/bms.mp3
+uatu/test-page/audio/dropoff.wav
+uatu/tests/media/bms.mp3

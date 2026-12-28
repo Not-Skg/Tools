@@ -1,0 +1,94 @@
+/* Mode retouche : prend toute la fiche, l'image occupe la place laissée par les réglages. */
+.retouching .bar, .retouching main, .retouching .drop { display: none !important; }
+.rt { display: flex; flex-direction: column; gap: 9px; min-height: 100vh; padding: 10px 14px 12px; max-width: 1100px; margin: 0 auto; }
+.rt[hidden], .rt [hidden] { display: none !important; }
+.rt button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.rt svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rt .sq { width: 30px; height: 28px; padding: 0; }
+.rt-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rt-row .gap { flex: 1; }
+
+.rt-stage { position: relative; flex: 1 1 0; min-height: 240px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); outline: none; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: repeating-conic-gradient(#121a17 0% 25%, #0d1311 0% 50%) 50% / 16px 16px; }
+.rt-stage:focus-visible { border-color: var(--accent); }
+.rt-stage.pan { cursor: grab; }
+.rt-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rt-stage.grid::after { content: ""; position: absolute; inset: 0; pointer-events: none; background:
+  repeating-linear-gradient(0deg, rgba(236,230,217,.35) 0 1px, transparent 1px 40px), repeating-linear-gradient(90deg, rgba(236,230,217,.35) 0 1px, transparent 1px 40px); }
+.rt-sel { position: absolute; border: 1.5px solid var(--accent); box-shadow: 0 0 0 9999px rgba(5, 9, 8, .55); cursor: move; }
+.rt-sel i { position: absolute; width: 16px; height: 16px; transform: translate(-50%, -50%); display: grid; place-items: center; }
+.rt-sel i::after { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 0 1px #06120d; pointer-events: none; }
+.rt-sel [data-h=nw] { left: 0; top: 0; cursor: nwse-resize; } .rt-sel [data-h=se] { left: 100%; top: 100%; cursor: nwse-resize; }
+.rt-sel [data-h=ne] { left: 100%; top: 0; cursor: nesw-resize; } .rt-sel [data-h=sw] { left: 0; top: 100%; cursor: nesw-resize; }
+.rt-sel [data-h=n] { left: 50%; top: 0; cursor: ns-resize; } .rt-sel [data-h=s] { left: 50%; top: 100%; cursor: ns-resize; }
+.rt-sel [data-h=w] { left: 0; top: 50%; cursor: ew-resize; } .rt-sel [data-h=e] { left: 100%; top: 50%; cursor: ew-resize; }
+#rt-quads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#rt-quads polygon { fill: rgba(224, 164, 88, .18); stroke: var(--warn); stroke-width: 2; }
+#rt-quads text { fill: var(--warn); font: 700 13px var(--font); paint-order: stroke; stroke: #000; stroke-width: 3px; }
+.rt-dims, .rt-zoom { position: absolute; bottom: 6px; background: rgba(6, 10, 9, .78); border-radius: 6px; }
+.rt-dims { left: 6px; padding: 4px 7px; font: 11px var(--mono); color: var(--fg); pointer-events: none; }
+.rt-zoom { right: 6px; display: flex; }
+.rt-zoom button { background: transparent; border: 0; height: 24px; padding: 0 8px; font-size: 11.5px; }
+.rt-zoom { align-items: center; }
+.rt-pct { min-width: 40px; text-align: center; font: 11px var(--mono); }
+.rt-stage.pan .rt-sel, .rt-stage.pan .rt-sel i { cursor: grab; }
+.rt-stage.panning, .rt-stage.panning * { cursor: grabbing !important; }
+.rt-modes { display: flex; padding: 2px; background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; }
+.rt-modes button { height: 26px; padding: 0 10px; background: transparent; border: 0; color: var(--muted); border-radius: 6px; }
+.rt-modes button[aria-pressed=true] { background: var(--accent); color: var(--accent-fg); }
+.rt-warp-bar p { margin: 7px 0 0; min-height: 2.9em; }
+/* Pendant la déformation, il ne reste que l'image et sa barre. */
+.warping > :not(.rt-stage):not(.rt-warp-bar):not(:first-child) { display: none; }
+.warping > :first-child > :not(#rt-back) { visibility: hidden; }
+.warping .rt-tools { display: none; }
+.warping .rt-stage { cursor: grab; }
+.rt-warp, .rt-warp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rt-warp svg { pointer-events: none; }
+#rt-warp-shade { fill: rgba(5, 9, 8, .55); } #rt-warp-line { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.rt-warp i { position: absolute; width: 26px; height: 26px; transform: translate(-50%, -50%); display: grid; place-items: center; cursor: move; }
+.rt-warp i::after { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: rgba(6, 18, 13, .35); box-shadow: 0 0 0 1px #06120d; }
+.rt-warp i:nth-of-type(-n+4)::after { width: 8px; height: 8px; border-radius: 2px; border: 0; background: var(--accent); }
+.rt-warp i.on::after { border-color: var(--warn); }
+.rt-warp i.on:nth-of-type(-n+4)::after { background: var(--warn); }
+.rt-tools { position: absolute; top: 6px; left: 6px; display: flex; padding: 2px; background: rgba(6, 10, 9, .82); border-radius: 8px; }
+.rt-tools button { height: 26px; padding: 0 9px; font-size: 11.5px; background: transparent; border: 0; color: var(--muted); border-radius: 6px; }
+.rt-tools button[aria-pressed=true] { background: var(--accent); color: var(--accent-fg); }
+.rt button.rt-fit { position: absolute; top: 6px; right: 6px; height: 30px; padding: 0 10px; font-size: 11.5px; background: rgba(6, 10, 9, .82); }
+
+.rt-code { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.rt-code + .rt-code { margin-top: 4px; }
+.rt-code .chip { flex: none; }
+.rt-code-text { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 5.8em; overflow: auto; user-select: text; -webkit-user-select: text; }
+.rt-code button { padding: 5px 8px; font-size: 11.5px; }
+.rt-codes { max-height: 150px; overflow: auto; }
+
+.rt-levels-box { padding: 8px 8px 7px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.rt-levels-box p { margin: 5px 6px 0; }
+.rt-legend { display: flex; justify-content: space-between; margin: 0 4px; font-size: 11px; color: var(--muted); }
+.rt-legend span:nth-child(2) { color: var(--accent); } .rt-legend span:nth-child(3) { color: var(--fg); }
+#rt-fine::after { content: "▾"; } #rt-fine[aria-expanded=true]::after { content: "▴"; }
+.rt-levels { position: relative; height: 48px; margin: 0 6px; }
+.rt-levels canvas { width: 100%; height: 36px; display: block; background: var(--sunken); border-radius: 4px 4px 0 0; }
+.rt-h { position: absolute; top: 34px; width: 18px; height: 14px; transform: translateX(-50%); cursor: ew-resize; touch-action: none; outline: none; display: grid; justify-items: center; }
+.rt-h::before { content: ""; width: 11px; height: 10px; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--c); }
+.rt-h::after { content: ""; position: absolute; bottom: 100%; height: 34px; width: 1px; background: var(--c); opacity: .55; pointer-events: none; }
+.rt-h:focus-visible { outline: 2px solid var(--accent); border-radius: 3px; }
+#rt-black { --c: #6d7a74; } #rt-gamma { --c: var(--accent); } #rt-white { --c: var(--fg); }
+
+.rt-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+.rt-sliders label { display: grid; grid-template-columns: 1fr auto; font-size: 11.5px; color: var(--muted); }
+.rt-sliders output { font: 11px var(--mono); color: var(--fg); }
+.rt-sliders input { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; accent-color: var(--accent); }
+
+.rt-ris { border-top: 1px solid var(--line); padding-top: 9px; display: grid; gap: 7px; }
+.rt-ris h3 { margin: 0; }
+.rt-ris .rt-row button { padding: 7px 9px; }
+.rt-note { margin: 0; min-height: 1.45em; }
+
+.img-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.img-tools[hidden], .rt-codes[hidden], .qr-msg[hidden] { display: none; }
+.img-tools button { display: inline-flex; align-items: center; gap: 7px; }
+.img-tools svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.left .rt-codes { margin-top: 8px; }
+.qr-msg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+@media (max-height: 560px) { .rt-stage { flex: 0 0 240px; } }

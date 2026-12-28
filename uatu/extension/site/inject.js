@@ -137,10 +137,35 @@ function uatuCollectPage(opts) {
     const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}/g;
     // Forme camouflée : « jean [at] site [dot] fr », « jean(arobase)site(point)fr »
     const OBF = /([A-Za-z0-9._%+-]+)\s*[\[({<]\s*(?:at|arobase|@)\s*[\])}>]\s*([A-Za-z0-9-]+(?:\s*[\[({<]\s*(?:dot|point|\.)\s*[\])}>]\s*[A-Za-z0-9-]+)+)/gi;
-    function emailsIn(text, src, el) {
+    // --- début fonctions pures contacts (testées hors navigateur : tests/contacts.mjs) ---
+    // Clé d'un numéro : « 02 61 91 04 13 », « +33 2 61 91 04 13 », « 0033 (0)2… » et « tel:+33261910413 » sont le même
+    // numéro français (0 + 9 chiffres). Les autres pays ne sont pas fusionnés : sans indicatif, on ne peut pas être sûr.
+    const phoneKey = (raw) => {
+      const k = String(raw).replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/(?!^)\+/g, '');
+      const fr = k.match(/^\+330?([1-9]\d{8})$/);
+      return fr ? '0' + fr[1] : k;
+    };
+    // Texte de deux balises collées (« <span>Directrice</span><a>a.dupont@…</a> ») : innerText donne
+    // « Directricea.dupont@… ». Le passage sur les nœuds texte repère où commence chaque nœud ; un mail dont la partie
+    // avant @ chevauche deux nœuds (lettre ou chiffre des deux côtés) est coupé au début du second. glued → mail coupé.
+    function cutAtNode(text, bounds, m) {
+      const at = m.index + m[0].indexOf('@');
+      let cut = -1;
+      for (const b of bounds) { if (b > m.index && b < at) cut = b; else if (b >= at) break; }
+      if (cut < 0 || !/[A-Za-z0-9]/.test(text[cut - 1]) || !/[A-Za-z0-9]/.test(text[cut])) return null;
+      return text.slice(cut, m.index + m[0].length);
+    }
+    // --- fin fonctions pures contacts ---
+    const glued = new Map();
+    function emailsIn(text, src, el, bounds) {
       if (!text) return;
       for (const m of text.matchAll(EMAIL)) {
-        const v = m[0].replace(/^[._%+-]+|[._-]+$/g, '');
+        let v = m[0];
+        if (bounds) {
+          const cut = cutAtNode(text, bounds, m);
+          if (cut) { glued.set(v.replace(/^[._%+-]+|[._-]+$/g, '').toLowerCase(), cut); v = cut; }
+        } else if (glued.has(v.replace(/^[._%+-]+|[._-]+$/g, '').toLowerCase())) v = glued.get(v.replace(/^[._%+-]+|[._-]+$/g, '').toLowerCase());
+        v = v.replace(/^[._%+-]+|[._-]+$/g, '');
         if (BAD_TLD.test(v) || /^[0-9a-f]{24,}@/i.test(v)) continue; // fichiers @2x, identifiants techniques
         add(emails, v.toLowerCase(), v, src, el);
       }
@@ -183,27 +208,32 @@ function uatuCollectPage(opts) {
       for (const m of text.matchAll(PHONE)) {
         const raw = m[0].trim();
         if (!phoneOk(text, m.index + m[0].indexOf(raw), raw, hint)) continue;
-        add(phones, raw.replace(/\D/g, '').replace(/^00/, '+'), raw.replace(/\s+/g, ' '), src, el);
+        add(phones, phoneKey(raw), raw.replace(/\s+/g, ' '), src, el);
       }
     }
     const body = document.body;
     if (body) {
-      const vis = body.innerText || '';
-      emailsIn(vis, 'texte'); phonesIn(vis, 'texte');
       // Texte présent dans le DOM mais pas affiché (hors scripts/styles)
       // Nœuds texte joints par un espace : sinon deux cellules voisines (« jean » | « @site.fr ») formeraient un faux mail.
       const parts = [];
       const tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement && n.parentElement.closest('script,style,template,noscript') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
       // Dans un même bloc (ex. « jean<b>@</b>site.fr »), les morceaux restent collés.
       const BLOCK = 'td,th,tr,li,p,div,dd,dt,section,article,header,footer,aside,nav,h1,h2,h3,h4,h5,h6,address,pre,blockquote,ul,ol,table,form,label,option,button,figcaption';
-      let prevBlock = null;
+      let prevBlock = null, len = 0;
+      const bounds = []; // début de chaque nœud texte collé au précédent (même bloc)
       for (let n, i = 0; (n = tw.nextNode()) && i < 200000; i++) {
         const block = n.parentElement.closest(BLOCK);
-        parts.push((block !== prevBlock ? ' ' : '') + n.nodeValue);
+        const piece = (block !== prevBlock ? ' ' : '') + n.nodeValue;
+        if (block === prevBlock && len) bounds.push(len);
+        parts.push(piece); len += piece.length;
         prevBlock = block;
       }
       const allText = parts.join('');
-      emailsIn(allText, 'texte masqué'); phonesIn(allText, 'texte masqué');
+      // Ordre : d'abord la lecture par nœuds (qui note les mails collés), puis le texte affiché, puis le texte masqué
+      for (const m of allText.matchAll(EMAIL)) { const c = cutAtNode(allText, bounds, m); if (c) glued.set(m[0].replace(/^[._%+-]+|[._-]+$/g, '').toLowerCase(), c); }
+      const vis = body.innerText || '';
+      emailsIn(vis, 'texte'); phonesIn(vis, 'texte');
+      emailsIn(allText, 'texte masqué', null, bounds); phonesIn(allText, 'texte masqué');
       for (const t of body.querySelectorAll('template')) { emailsIn(t.innerHTML, '<template>', t); phonesIn(t.content ? t.content.textContent : '', '<template>', t); }
     }
     for (const a of document.querySelectorAll('a[href^="mailto:" i]')) {
@@ -214,7 +244,7 @@ function uatuCollectPage(opts) {
       const href = decodeURIComponent(a.getAttribute('href'));
       const raw = href.replace(/^(tel|sms|callto):/i, '').replace(/^.*wa\.me\//i, '+').split(/[?;]/)[0];
       const digits = raw.replace(/[^\d+]/g, '');
-      if (digits.replace(/\D/g, '').length >= 6) add(phones, digits.replace(/^00/, '+'), raw, 'lien ' + href.split(':')[0].toLowerCase().replace(/^https?/, 'whatsapp'), a);
+      if (digits.replace(/\D/g, '').length >= 6) add(phones, phoneKey(digits), raw, 'lien ' + href.split(':')[0].toLowerCase().replace(/^https?/, 'whatsapp'), a);
     }
     // Attributs (value, content, title, alt, data-*), y compris meta et inputs cachés
     for (const el of document.querySelectorAll('*')) {

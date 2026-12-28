@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx>
+  <metadata><name>Tour du lac (test)</name></metadata>
+  <trk>
+    <extensions><gpx_style:line><gpx_style:color>ff00ff</gpx_style:color></gpx_style:line></extensions>
+    <trkseg>
+      <trkpt lat="45.900000" lon="6.130000"><ele>447</ele><time>2026-12-20T09:00:00.000Z</time></trkpt>
+      <trkpt lat="45.900400" lon="6.130400"><ele>448</ele><time>2026-12-20T09:01:00.000Z</time></trkpt>
+      <trkpt lat="45.900800" lon="6.130800"><ele>449</ele><time>2026-12-20T09:02:00.000Z</time></trkpt>
+      <trkpt lat="45.901200" lon="6.130200"><ele>450</ele><time>2026-12-20T09:03:00.000Z</time></trkpt>
+      <trkpt lat="45.901600" lon="6.130600"><ele>451</ele><time>2026-12-20T09:04:00.000Z</time></trkpt>
+      <trkpt lat="45.902000" lon="6.130000"><ele>452</ele><time>2026-12-20T09:05:00.000Z</time></trkpt>
+      <trkpt lat="45.902400" lon="6.130400"><ele>453</ele><time>2026-12-20T09:06:00.000Z</time></trkpt>
+      <trkpt lat="45.902800" lon="6.130800"><ele>454</ele><time>2026-12-20T09:07:00.000Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

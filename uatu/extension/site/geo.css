@@ -65,3 +65,56 @@ table.params td.v .dec { margin-top: 3px; color: var(--muted); overflow-wrap: an
 table.params td.c { width: 64px; text-align: right; }
 
 .cmd-what { color: var(--muted); font-size: 11.5px; font-family: inherit; margin-top: 2px; }
+.links.next { margin: 8px 0 0; }
+
+/* Lieux : distance et azimut, hémisphères, SunCalc */
+#measure { margin: 0 0 12px; padding: 0 10px; }
+#measure summary { cursor: pointer; padding: 9px 0; }
+#m-sum { margin-left: 10px; font-family: var(--mono); }
+.m-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: start; padding: 2px 0 10px; }
+.m-body > label { color: var(--muted); font-size: 12px; padding-top: 8px; }
+.m-field { display: flex; gap: 4px; }
+.m-field input { flex: 1; min-width: 0; font: 13px var(--mono); background: var(--sunken); }
+#m-to { width: 100%; resize: vertical; background: var(--sunken); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; font: 13px/1.4 var(--mono); }
+.m-body .m-chain { grid-column: 2; padding: 0; }
+.m-chain input { vertical-align: -2px; margin: 0 4px 0 0; }
+#m-out { grid-column: 1 / -1; }
+#m-out:empty { display: none; }
+.m-row { border-top: 1px solid var(--line); padding: 8px 0; }
+.m-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 600 15px var(--mono); }
+.m-main .ghost.mini { margin-left: auto; }
+.m-row .links { margin: 6px 0 0; }
+.needle { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--accent); font: 700 13px/1 var(--font); }
+.m-foot { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 9px; }
+.m-foot button { margin-left: auto; }
+.res .ll:has(.m-set) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.m-set { margin-left: auto; display: flex; gap: 4px; }
+#measure button.mini, .m-set button.mini { padding: 4px 8px; font-size: 11.5px; }
+.hemi { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+.hemi button { padding: 5px 9px; }
+.hemi button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.hint.note { color: var(--warn); margin: 4px 0 6px; }
+.sun { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.sun[hidden], .m-chain[hidden] { display: none; }
+.sun input { font: 12.5px var(--font); color: var(--fg); background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 5px 8px; }
+
+/* Lieux : carte du tracé (MapLibre) */
+#m-map { grid-column: 1 / -1; position: relative; height: 300px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--sunken); }
+#m-map[hidden] { display: none; }
+#m-map.failed { height: auto; padding: 10px; color: var(--muted); font-size: 12px; }
+.trace-pin { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; border: 2px solid #fff; border-radius: 999px; background: #c2264f; color: #fff; font: 700 11px/1 var(--font); white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); pointer-events: none; }
+.trace-pin.start { background: var(--accent-strong); }
+#m-map .maplibregl-ctrl-group { background: var(--surface); border: 1px solid var(--line-strong); box-shadow: none; }
+#m-map .maplibregl-ctrl-group button { padding: 0; border: 0; border-radius: 0; background: transparent; }
+#m-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--line-strong); }
+#m-map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+#m-map .maplibregl-ctrl-attrib { color: #333; font-size: 10px; }
+#m-map .maplibregl-ctrl-attrib a { color: #333; }
+
+/* Panneau : la saisie est dans la barre des Outils (popup/tools.js), le point est sur la carte du panneau */
+.embed #form { display: none; }
+.embed #status:empty { display: none; }
+.embed .res .m-set { flex-wrap: wrap; }
+
+table.params td.c .keep { margin-bottom: 2px; }
+h2 > .chip + .keep { margin-left: auto; }

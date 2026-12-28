@@ -1,4 +1,4 @@
-// Uatu — décodeurs sur une sélection : base64, hex, URL, JWT, binaire, morse, ROT13, timestamps, ID Snowflake
+// Uatu — décodeurs sur une sélection : suites de nombres (numbers.js), base64, hex, URL, JWT, binaire, morse, ROT13, timestamps, ID Snowflake
 // (X, Discord, Instagram, TikTok, LinkedIn, Mastodon), adresses MAC, liens défangés. Tout est calculé en local.
 (function (root) {
   'use strict';
@@ -39,6 +39,8 @@
     const add = (name, value, note) => { if (value != null && value !== '' && value !== s) out.push({ name, value: String(value), note: note || '' }); };
     if (!s) return out;
 
+    // Suites de nombres : ASCII, A1Z26, clavier de téléphone
+    if (root.UATU_NUMBERS) for (const r of root.UATU_NUMBERS.read(s)) out.push({ ...r, numbers: true });
     // Nombres : timestamps et Snowflakes
     const num = s.replace(/^urn:li:(?:activity|share|ugcPost):/i, '').replace(/_\d+$/, '');
     if (/^\d{9,20}$/.test(num)) {
@@ -101,7 +103,8 @@
     else if (!jwt && /^(https?:\/\/\S+|(?:[a-z0-9-]{1,40}\.){1,4}[a-z]{2,12}(\/\S*)?)$/i.test(s)) add('Lien « défangé »', s.replace(/^http/i, 'hxxp').replace(/\./g, '[.]'), 'Pour le coller dans un rapport sans qu\'il soit cliquable');
     // Adresse MAC / BSSID
     const mac = s.match(/^([0-9a-f]{2})[:\-. ]?([0-9a-f]{2})[:\-. ]?([0-9a-f]{2})[:\-. ]?([0-9a-f]{2})[:\-. ]?([0-9a-f]{2})[:\-. ]?([0-9a-f]{2})$/i);
-    if (mac) out.push({ name: 'Adresse MAC / BSSID', value: mac.slice(1).join(':').toUpperCase(), note: 'Identifiant d\'une borne Wi-Fi ou d\'un appareil', mac: mac.slice(1).join(':').toUpperCase() });
+    // Six nombres séparés par des espaces : du texte en chiffres, pas une adresse MAC.
+    if (mac && !(out.some((r) => r.numbers) && /^\d\d( \d\d){5}$/.test(s))) out.push({ name: 'Adresse MAC / BSSID', value: mac.slice(1).join(':').toUpperCase(), note: 'Identifiant d\'une borne Wi-Fi ou d\'un appareil', mac: mac.slice(1).join(':').toUpperCase() });
     // ROT13 / à l'envers (texte court en lettres)
     if (/[a-z]/i.test(s) && s.length <= 300 && !out.length) {
       add('ROT13', s.replace(/[a-z]/gi, (c) => String.fromCharCode((c <= 'Z' ? 65 : 97) + (c.toUpperCase().charCodeAt(0) - 65 + 13) % 26)), 'Chiffre de César classique (décalage 13)');
@@ -111,14 +114,16 @@
   }
 
   // CyberChef : l'entrée est passée en base64 dans l'ancre ; la recette Magic essaie les décodages courants.
-  function cyberChefUrl(text, magic) {
+  const VIGENERE = 'Vigenère_Decode(\'\')';
+  function cyberChefUrl(text, recipe) {
     const b = btoa(String.fromCharCode(...new TextEncoder().encode(String(text).slice(0, 20000)))).replace(/=+$/, '');
-    return 'https://gchq.github.io/CyberChef/#' + (magic ? 'recipe=Magic(3,false,false,\'\')&' : '') + 'input=' + encodeURIComponent(b);
+    return 'https://gchq.github.io/CyberChef/#' + (recipe ? 'recipe=' + (recipe === true ? 'Magic(3,false,false,\'\')' : encodeURIComponent(recipe)) + '&' : '') + 'input=' + encodeURIComponent(b);
   }
   // Wigle exige une connexion et perd les paramètres : on copie la valeur et on ouvre la recherche.
   const WIGLE = 'https://wigle.net/search';
   const WIFI3 = 'https://3wifi.dev/search.html';
   const UNFURL = 'https://hindsig.ht/unfurl/';
+  const NIHILIST = 'https://www.dcode.fr/chiffre-nihiliste';
   const PLATES = 'https://platesmania.com/';
   // Plaque d'immatriculation probable : SIV (AB-123-CD), FNI (123 ABC 45), ou court mélange lettres/chiffres
   function plate(s) {
@@ -141,7 +146,7 @@
     const SITE = [[/discord(app)?\.(com|gg)$/, /Discord/], [/(^|\.)(x|twitter)\.com$/, /Twitter/], [/instagram\.com$/, /Instagram/], [/tiktok\.com$/, /TikTok/], [/linkedin\.com$/, /LinkedIn/], [/mastodon|social$/, /Mastodon/]];
     const site = (SITE.find(([re]) => re.test(u.hostname)) || [])[1];
     const dec = (v) => {
-      const all = analyze(v).filter((r) => !/ROT13|envers/i.test(r.name));
+      const all = analyze(v).filter((r) => !/ROT13|envers/i.test(r.name) && !(r.numbers && !r.clear));
       if (!site) return all.slice(0, 3);
       const mine = all.filter((r) => site.test(r.name));
       return mine.length ? mine : all.slice(0, 3);
@@ -154,5 +159,5 @@
   }
   const macVendorUrl = (mac) => `https://maclookup.app/search/result?mac=${encodeURIComponent(mac)}`;
 
-  root.UATU_DECODE = { analyze, cyberChefUrl, WIGLE, WIFI3, UNFURL, PLATES, plate, urlParams, macVendorUrl };
+  root.UATU_DECODE = { analyze, cyberChefUrl, VIGENERE, NIHILIST, WIGLE, WIFI3, UNFURL, PLATES, plate, urlParams, macVendorUrl };
 })(typeof self !== 'undefined' ? self : this);

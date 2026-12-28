@@ -133,6 +133,8 @@
     }
     for (const m of text.matchAll(/(?<![\d\w])(\d{3})[\s.\u00a0]?(\d{3})[\s.\u00a0]?(\d{3})(?:[\s.\u00a0]?(\d{5}))?(?![\d\w])/g)) {
       const d = m[1] + m[2] + m[3] + (m[4] || '');
+      // Morceau d'une suite de nombres plus longue (codes ASCII « 72 101 108 108 111… », listes) : pas un SIREN
+      if (/\d[\s.,;\u00a0]+$/.test(text.slice(Math.max(0, m.index - 3), m.index)) || /^[\s.,;\u00a0]+\d/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 3))) continue;
       if (strict && !KW.test(ctx(m.index))) continue;
       if (m[4] && siretOk(d)) push({ kind: 'siret', label: 'SIRET (établissement)', value: d, raw: m[0], siren: d.slice(0, 9),
         pivots: [{ name: 'Établissement', url: `https://annuaire-entreprises.data.gouv.fr/etablissement/${d}`, title: 'Adresse et activité de cet établissement' }, ...SIREN_PIVOTS(d.slice(0, 9))] });

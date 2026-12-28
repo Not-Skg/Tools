@@ -119,7 +119,8 @@ function jsonReplacer(k, v) {
   return v;
 }
 
-function fillTable(table, rows) {
+// kind : ce qui suit le nom du fichier dans la note (« Auteur de phare.jpg (Exif) »). Pas de « + » sur les lignes sans valeur à noter.
+function fillTable(table, rows, kind) {
   table.textContent = '';
   for (const [k, v, cls] of rows) {
     const tr = document.createElement('tr');
@@ -128,6 +129,9 @@ function fillTable(table, rows) {
     const td = document.createElement('td');
     if (v instanceof Node) td.append(v); else td.textContent = fmtValue(v);
     if (cls) td.className = cls;
+    const text = v instanceof Node || k === '—' || k === 'Nom' ? '' : fmtValue(v);
+    const plus = text && current ? UATU_KEEP.button(k.replace(/^⚠︎ /, '') + ' de ' + (current.name || 'l\'image') + (kind ? ' (' + kind + ')' : ''), text) : null;
+    if (plus) td.append(plus);
     tr.append(th, td);
     table.append(tr);
   }
@@ -191,10 +195,13 @@ function renderReverse(src, bytes, type) {
     mk('RIS Yandex', '', run(uploadToYandex), 'Envoie le fichier à Yandex Images'),
     mk('RIS Bing', '', run(uploadToBing), 'Envoie le fichier à Bing Visual Search'),
     mk('RIS TinEye', '', run(uploadToTineye), 'Ouvre TinEye et y dépose le fichier'),
-    mk('RIS ALL', 'primary', run(async (b, t) => { for (const f of [uploadToLens, uploadToYandex, uploadToBing, uploadToTineye]) { try { await f(b, t); } catch (e) { /* on continue */ } await new Promise((r) => setTimeout(r, 400)); } note.textContent = 'Envoyée aux 4 moteurs : un onglet Safari par moteur.'; }), 'Les 4 moteurs à la suite'),
+    mk('RIS ALL', 'primary', run(uploadToAll), 'Les 4 moteurs à la suite'),
     mk('Copier l\'image', 'ghost', run(copyImage), 'Copie l\'image dans le presse-papiers : à coller (⌘V) dans n\'importe quel moteur'));
   note.textContent = 'Pas d\'URL publique : Uatu envoie le fichier lui-même à chaque moteur (un onglet Safari par moteur). Si un moteur refuse, « Copier l\'image » puis ⌘V dans sa page.';
 }
+
+// Où dire ce que devient un envoi : dans le mode retouche s'il est ouvert, sinon dans la fiche.
+const risNote = () => $(UATU_RETOUCH.isOpen() ? '#rt-note' : '#reverse-note');
 
 // Image en JPEG (Bing l'exige, et c'est le plus sûr partout), réduite si elle est très grande.
 async function asJpeg(bytes, type, maxSide) {
@@ -243,7 +250,7 @@ async function postFromEngine(pageUrl, action, field, b64, asFile) {
 
 // Google Lens : formulaire d'envoi posté depuis la page de Lens.
 async function uploadToLens(bytes, type) {
-  const note = $('#reverse-note');
+  const note = risNote();
   const img = await asJpeg(bytes, type, 3000);
   note.textContent = 'Google Lens : envoi de l\'image…';
   await postFromEngine('https://lens.google.com/', 'https://lens.google.com/v3/upload', 'encoded_image', toB64(img.bytes), true);
@@ -252,7 +259,7 @@ async function uploadToLens(bytes, type) {
 
 // Yandex : API d'envoi (renvoie un identifiant cbir), puis page de résultats.
 async function uploadToYandex(bytes, type) {
-  const note = $('#reverse-note');
+  const note = risNote();
   note.textContent = 'Envoi à Yandex…';
   const img = await asJpeg(bytes, type, 3000);
   const fd = new FormData();
@@ -274,15 +281,15 @@ async function uploadToYandex(bytes, type) {
 // Bing : formulaire « imageBin » (image en base64) posté depuis un onglet Safari.
 async function uploadToBing(bytes, type) {
   const img = await asJpeg(bytes, type, 2000);
-  $('#reverse-note').textContent = 'Bing : envoi de l\'image…';
+  risNote().textContent = 'Bing : envoi de l\'image…';
   await postFromEngine('https://www.bing.com/images/feed', 'https://www.bing.com/images/search?view=detailv2&iss=sbiupload&FORM=SBIHMP&sbifnm=image.jpg', 'imageBin', toB64(img.bytes), false);
-  $('#reverse-note').textContent = 'Image envoyée à Bing.';
+  risNote().textContent = 'Image envoyée à Bing.';
 }
 
 // TinEye : ouvre la page d'accueil et y dépose le fichier dans le champ d'envoi.
 async function uploadToTineye(bytes, type) {
   const img = await asJpeg(bytes, type, 4000);
-  $('#reverse-note').textContent = 'TinEye : dépôt de l\'image…';
+  risNote().textContent = 'TinEye : dépôt de l\'image…';
   const tab = await openTabReady('https://tineye.com/');
   const [res] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, args: [toB64(img.bytes)], func: async (b64) => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -296,7 +303,18 @@ async function uploadToTineye(bytes, type) {
     return true;
   } });
   if (!res || !res.result) throw new Error('TinEye a changé sa page d\'envoi');
-  $('#reverse-note').textContent = 'Image envoyée à TinEye.';
+  risNote().textContent = 'Image envoyée à TinEye.';
+}
+
+// Les 4 moteurs à la suite. Un refus n'arrête pas les autres : il est signalé à la fin.
+async function uploadToAll(bytes, type) {
+  const refused = [];
+  for (const [label, f] of [['Google Lens', uploadToLens], ['Yandex', uploadToYandex], ['Bing', uploadToBing], ['TinEye', uploadToTineye]]) {
+    try { await f(bytes, type); } catch (e) { refused.push(label); }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  if (refused.length === 4) throw new Error('aucun moteur n\'a accepté l\'image');
+  risNote().textContent = refused.length ? `Envoyée, sauf à ${refused.join(', ')} (refus).` : 'Envoyée aux 4 moteurs : un onglet Safari par moteur.';
 }
 
 // Presse-papiers (PNG, accepté partout) : pour coller dans un moteur à la main.
@@ -308,7 +326,7 @@ function copyImage(bytes, type) {
     c.getContext('2d').drawImage(bmp, 0, 0);
     return c.convertToBlob({ type: 'image/png' });
   })();
-  return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(() => { $('#reverse-note').textContent = 'Image copiée : colle-la (⌘V) dans la page du moteur.'; });
+  return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(() => { risNote().textContent = 'Image copiée : colle-la (⌘V) dans la page du moteur.'; });
 }
 
 function uploadToLensForm(bytes, type) {
@@ -343,7 +361,7 @@ function renderGroups(result) {
     s.textContent = `${name} (${rows.length})`;
     const t = document.createElement('table');
     t.className = 'kv';
-    fillTable(t, rows);
+    fillTable(t, rows, name.replace(/ \(.*$/, ''));
     d.append(s, t);
     groups.append(d);
   };
@@ -382,6 +400,7 @@ function exportJson(result) {
 }
 
 async function show(name, bytes, src, headers) {
+  UATU_RETOUCH.forget();
   elaSource = null;
   $('#ela-canvas').hidden = true;
   $('#ela-status').textContent = '';
@@ -395,6 +414,10 @@ async function show(name, bytes, src, headers) {
   const blobUrl = URL.createObjectURL(new Blob([bytes], { type: result.type.startsWith('image/') ? result.type : 'application/octet-stream' }));
   $('#preview').src = blobUrl;
   const dims = await imageSize(blobUrl);
+  $('#img-tools').hidden = !dims || !dims[0];
+  $('#qr-codes').hidden = true;
+  qrSay('');
+  $('#rt-open span').textContent = 'Retoucher';
 
   const fileRows = [
     ['Nom', name || ''],
@@ -404,10 +427,15 @@ async function show(name, bytes, src, headers) {
     ['Dimensions', dims ? `${dims[0]} × ${dims[1]} px` : 'non affichable'],
     ['SHA-256', current.sha256]
   ];
-  for (const f of result.flags) fileRows.push(['⚠︎ Indice', f, 'flag']);
+  // Ni image ni nom d'image : pas de recherche inversée, d'ELA ni d'Aperi'Solve.
+  const isImage = !!dims || result.type.startsWith('image/') || /\.(jpe?g|png|gif|webp|hei[cf]|avif|tiff?|bmp|dng|cr2|nef|arw|svg)$/i.test(name || '');
+  $('#main').querySelector('.left').hidden = !isImage;
+  document.documentElement.classList.toggle('not-image', !isImage);
+  for (const f of result.flags) if (isImage || !/^Aucune métadonnée/.test(f)) fileRows.push(['⚠︎ Indice', f, 'flag']);
   fillTable($('#file-info'), fileRows);
+  renderGif(result.type === 'image/gif' ? bytes : null, name);
 
-  fillTable($('#highlights'), result.highlights.length ? result.highlights : [['—', 'Aucune donnée d\'appareil ou d\'auteur']]);
+  fillTable($('#highlights'), result.highlights.length ? result.highlights : [['—', 'Aucune donnée d\'appareil ou d\'auteur']], 'Exif');
 
   if (result.gps) {
     const { latitude: lat, longitude: lon } = result.gps;
@@ -417,7 +445,7 @@ async function show(name, bytes, src, headers) {
       ['Altitude', g.GPSAltitude !== undefined ? g.GPSAltitude + ' m' : undefined],
       ['Direction', g.GPSImgDirection !== undefined ? g.GPSImgDirection + '°' : undefined],
       ['Horodatage GPS (UTC)', [g.GPSDateStamp, Array.isArray(g.GPSTimeStamp) ? g.GPSTimeStamp.join(':') : g.GPSTimeStamp].filter(Boolean).join(' ')]
-    ].filter((r) => r[1]));
+    ].filter((r) => r[1]), 'Exif');
     const links = $('#gps-links');
     links.textContent = '';
     links.append(
@@ -436,7 +464,7 @@ async function show(name, bytes, src, headers) {
   if (headers && Object.keys(headers).length) {
     const keep = ['content-type', 'content-length', 'last-modified', 'date', 'etag', 'server', 'x-amz-meta-*', 'cache-control', 'age', 'via', 'x-cache', 'cf-cache-status'];
     const rows = Object.entries(headers).filter(([k]) => keep.some((p) => p.endsWith('*') ? k.startsWith(p.slice(0, -1)) : k === p) || k.startsWith('x-'));
-    fillTable($('#http'), rows);
+    fillTable($('#http'), rows, 'HTTP');
     $('#http-block').hidden = !rows.length;
   } else {
     $('#http-block').hidden = true;
@@ -461,12 +489,45 @@ function showError(msg) {
   $('#error').textContent = msg;
 }
 
-async function openFile(file) {
+async function openFile(file, fromPanel) {
+  // Dans le panneau, c'est lui qui choisit la fiche (popup/import.js) : son, vidéo et document n'ont rien à faire ici.
+  if (EMBED && !fromPanel) { parent.postMessage({ type: 'uatu-viewer:files', files: [file] }, location.origin); return; }
   const bytes = new Uint8Array(await file.arrayBuffer());
   // Fichier local : on garde la date de modification du système de fichiers.
   await show(file.name, bytes, null, { 'fichier : modifié le': new Date(file.lastModified).toISOString() });
   $('#http-block').hidden = true;
 }
+
+// ---------- Mode retouche (retouch.js) ----------
+async function openRetouch(bytes, type, name) {
+  try { await UATU_RETOUCH.open(bytes, type, name); } catch (e) { showError('Retouche impossible sur ce format : ' + e.message); }
+}
+$('#rt-open').addEventListener('click', () => { if (current) openRetouch(current.bytes, current.result.type, current.name); });
+document.addEventListener('uatu-retouch-close', () => { $('#rt-open span').textContent = UATU_RETOUCH.isEdited() ? 'Reprendre la retouche' : 'Retoucher'; });
+
+// ---------- QR codes et codes-barres (codes.js) ----------
+function qrSay(text, bad, offerRetouch) {
+  $('#qr-note').textContent = text;
+  $('#qr-note').classList.toggle('flag', !!bad);
+  $('#qr-retouch').hidden = !offerRetouch;
+  $('#qr-msg').hidden = !text;
+}
+async function readQr() {
+  if (!current) return;
+  const btn = $('#qr-read'), image = current;
+  btn.disabled = true;
+  $('#qr-codes').hidden = true;
+  qrSay('Lecture…');
+  try {
+    const codes = await UATU_CODES.readFile(image.bytes, image.result.type);
+    if (current !== image) return; // une autre image a été ouverte entre-temps
+    UATU_CODES.show($('#qr-codes'), codes, qrSay, image.name);
+    if (codes.length) qrSay(''); else qrSay('Aucun code lu. S\'il est petit, flou ou sombre, entoure-le en mode retouche.', false, true);
+  } catch (e) { if (current === image) qrSay('Lecture impossible : ' + e.message, true); }
+  finally { btn.disabled = false; }
+}
+$('#qr-read').addEventListener('click', readQr);
+$('#qr-retouch').addEventListener('click', () => $('#rt-open').click());
 
 // ---------- Soleil et ombres (SunCalc, ShadeMap) ----------
 // Date EXIF « 2024:05:01 14:22:33 » ou ISO XMP « 2005-09-07T15:07:40-07:00 ».
@@ -711,12 +772,17 @@ document.addEventListener('paste', (e) => {
 (async function init() {
   const tabId = params.get('tab') ? Number(params.get('tab')) : null;
   if (tabId) { try { targetWindow = await chrome.tabs.get(tabId); } catch (e) { /* onglet fermé */ } }
+  if (EMBED) {
+    window.addEventListener('message', (e) => { if (e.origin === location.origin && e.source === parent && e.data && e.data.type === 'uatu-panel:file') openFile(e.data.file, true); });
+    parent.postMessage({ type: 'uatu-viewer:ready' }, location.origin);
+  }
   const src = params.get('src');
   if (!src) return;
   const name = params.get('name') || (() => { try { return decodeURIComponent(new URL(src).pathname.split('/').pop()) || src; } catch (e) { return 'image'; } })();
   try {
     const { bytes, headers } = await loadFromSrc(src, tabId);
     await show(name, bytes, src, headers);
+    if (params.get('qr') === '1' && !$('#img-tools').hidden) await readQr();
     if (params.get('aperi') === '1') {
       $('#aperi-start').click();
       $('#aperi-title').scrollIntoView({ block: 'start' });
@@ -727,3 +793,99 @@ document.addEventListener('paste', (e) => {
     $('#main').querySelector('.left').hidden = true;
   }
 })();
+
+
+// ---------- GIF : toutes les images qui le composent ----------
+// Comme la barre latérale d'Aperçu : chaque image recomposée, avec sa durée. Les images très brèves sont signalées.
+const GIF_BRIEF_MS = 60;
+let gifState = null;
+function renderGif(bytes, name) {
+  const block = $('#gif-block');
+  const box = $('#gif-viewer');
+  box.textContent = '';
+  gifState = null;
+  if (!bytes) { block.hidden = true; return; }
+  let g;
+  try { g = UATU_GIF.decode(bytes); } catch (e) { block.hidden = true; return; }
+  if (g.frames.length < 2) { block.hidden = true; return; }
+  if (g.width * g.height * 4 * g.frames.length > 600e6) { block.hidden = false; $('#gif-summary').textContent = g.frames.length + ' images : trop lourd pour être affiché ici.'; return; }
+  block.hidden = false;
+  const total = g.frames.reduce((n, f) => n + (f.delay || 100), 0);
+  const brief = g.frames.filter((f) => f.delay <= GIF_BRIEF_MS);
+  $('#gif-summary').textContent = `${g.frames.length} images, ${(total / 1000).toFixed(2).replace('.', ',')} s par boucle` + (g.loops === 0 ? ', en boucle' : g.loops ? `, ${g.loops} répétition(s)` : ', une seule lecture') + '.' + (brief.length ? ` ⚠︎ ${brief.length} image${brief.length > 1 ? 's' : ''} très brève${brief.length > 1 ? 's' : ''} (${GIF_BRIEF_MS} ms ou moins) : n° ${brief.slice(0, 12).map((f) => f.index + 1).join(', ')}${brief.length > 12 ? '…' : ''}.` : '') + (g.truncated ? ' Limité aux 3000 premières images.' : '');
+  const base = (name || 'gif').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[^\w.-]+/g, '_').slice(0, 60) || 'gif';
+  const W = g.width, H = g.height;
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (label, title, fn, cls) => { const b = mk('button', cls || '', label); b.type = 'button'; b.title = title; b.addEventListener('click', fn); return b; };
+
+  const wrap = mk('div', 'gv'); wrap.tabIndex = 0;
+  const stage = mk('div', 'gv-stage');
+  const cv = mk('canvas', 'gv-canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const tag = mk('span', 'gv-tag');
+  const prevB = btn('‹', 'Image précédente (←)', () => go(cur - 1), 'gv-nav gv-prev');
+  const nextB = btn('›', 'Image suivante (→)', () => go(cur + 1), 'gv-nav gv-next');
+  stage.append(cv, tag, prevB, nextB);
+  const scrub = mk('input', 'gv-scrub'); scrub.type = 'range'; scrub.min = '0'; scrub.max = String(g.frames.length - 1); scrub.step = '1';
+  const film = mk('div', 'gv-film');
+  const thumbs = [];
+  // Miniatures : dessinées une fois, en petit.
+  const tw = 72, th = Math.max(16, Math.round(72 * H / W));
+  const big = new OffscreenCanvas(W, H), bctx = big.getContext('2d');
+  for (const f of g.frames) {
+    const b = mk('button', 'gv-th' + (f.delay <= GIF_BRIEF_MS ? ' brief' : '')); b.type = 'button';
+    b.title = `Image ${f.index + 1} · ${f.delay} ms` + (f.delay <= GIF_BRIEF_MS ? ' (très brève)' : '');
+    const c = mk('canvas'); c.width = tw; c.height = th;
+    bctx.putImageData(new ImageData(f.rgba, W, H), 0, 0);
+    c.getContext('2d').drawImage(big, 0, 0, tw, th);
+    b.append(c, mk('span', 'gv-n', String(f.index + 1)));
+    b.addEventListener('click', () => go(f.index));
+    film.append(b); thumbs.push(b);
+  }
+  const count = mk('span', 'gv-count');
+  const note = mk('p', 'small muted');
+  const frameBytes = async (i) => { bctx.putImageData(new ImageData(g.frames[i].rgba, W, H), 0, 0); return new Uint8Array(await (await big.convertToBlob({ type: 'image/png' })).arrayBuffer()); };
+  const fname = (i) => `${base}_image${String(i + 1).padStart(3, '0')}_${g.frames[i].delay}ms.png`;
+  const ris = async (fn) => { try { await fn(await frameBytes(cur), 'image/png'); } catch (e) { $('#reverse-note').textContent = 'Envoi impossible : ' + e.message + '.'; } };
+  const bar = mk('div', 'gv-bar');
+  bar.append(count,
+    btn('RIS GG Lens', 'Recherche inversée de cette image (envoi du fichier)', () => ris(uploadToLens)),
+    btn('RIS Yandex', 'Recherche inversée de cette image (envoi du fichier)', () => ris(uploadToYandex)),
+    btn('RIS Bing', 'Recherche inversée de cette image (envoi du fichier)', () => ris(uploadToBing)),
+    btn('RIS TinEye', 'Recherche inversée de cette image (envoi du fichier)', () => ris(uploadToTineye)),
+    btn('Retoucher', 'Recadrer, éclaircir ou lire un QR code dans cette image du GIF', async () => openRetouch(await frameBytes(cur), 'image/png', fname(cur))),
+    btn('↓ Image', 'Télécharger cette image (PNG)', async () => { UATU_ZIP.save(new Blob([await frameBytes(cur)], { type: 'image/png' }), fname(cur)); note.textContent = 'Enregistrée dans Téléchargements : ' + fname(cur); }),
+    btn('Tout (.zip)', 'Toutes les images en PNG dans un zip, dans Téléchargements', async (e) => {
+      const b = e.currentTarget; b.disabled = true;
+      const files = []; for (let i = 0; i < g.frames.length; i++) files.push({ name: fname(i), data: await frameBytes(i) });
+      UATU_ZIP.save(UATU_ZIP.make(files), base + '_images.zip'); b.disabled = false;
+      note.textContent = files.length + ' images enregistrées dans Téléchargements (' + base + '_images.zip).';
+    }));
+  if (brief.length) bar.append(btn('Très brève suivante', 'Aller à la prochaine image très brève (B)', () => nextBrief()));
+  note.textContent = '← → : image par image · B : prochaine image très brève. Un délai de 0 ou 10 ms est en général affiché environ 100 ms par les navigateurs : quasi invisible quand même.';
+  wrap.append(stage, scrub, film, bar, note);
+  box.append(wrap);
+
+  let cur = 0;
+  function go(i) {
+    cur = Math.max(0, Math.min(g.frames.length - 1, i));
+    const f = g.frames[cur];
+    ctx.putImageData(new ImageData(f.rgba, W, H), 0, 0);
+    tag.textContent = `${cur + 1}/${g.frames.length} · ${f.delay} ms`;
+    tag.classList.toggle('brief', f.delay <= GIF_BRIEF_MS);
+    scrub.value = String(cur);
+    thumbs.forEach((b, k) => b.classList.toggle('cur', k === cur));
+    film.scrollLeft = thumbs[cur].offsetLeft - film.clientWidth / 2 + thumbs[cur].clientWidth / 2;
+    prevB.disabled = cur === 0; nextB.disabled = cur === g.frames.length - 1;
+    count.textContent = `Image ${cur + 1} / ${g.frames.length}`;
+  }
+  function nextBrief() { const n = brief.find((f) => f.index > cur) || brief[0]; if (n) go(n.index); }
+  scrub.addEventListener('input', () => go(+scrub.value));
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - (e.shiftKey ? 10 : 1)); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + (e.shiftKey ? 10 : 1)); }
+    else if (e.key === 'b' || e.key === 'B') { e.preventDefault(); nextBrief(); }
+  });
+  gifState = { g, go };
+  go(brief.length ? brief[0].index : 0);
+}

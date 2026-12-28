@@ -17,7 +17,7 @@
       () => void api.runtime.lastError
     );
     api.contextMenus.create(
-      { id: 'site-decode', title: 'Uatu : décoder la sélection (base64, timestamp, ID…)', contexts: ['selection'] },
+      { id: 'site-decode', title: 'Uatu : décoder la sélection (nombres, base64, timestamp, ID…)', contexts: ['selection'] },
       () => void api.runtime.lastError
     );
     api.contextMenus.create(
@@ -36,16 +36,10 @@
   // Si personne ne l'a prise au bout de 2,5 s (panneau absent ou trop ancien), on ouvre la page dans un onglet comme avant.
   const PANEL_KEY = 'uatu-panel-request';
   async function showInPanel(req, tab, fallbackUrl) {
-    const openPanel = self.openPanel;
     const fallback = () => api.tabs.create({ url: fallbackUrl, index: tab.index + 1, openerTabId: tab.id, windowId: tab.windowId });
-    if (typeof openPanel !== 'function') return fallback();
-    const stamp = Date.now();
-    await api.storage.local.set({ [PANEL_KEY]: { ...req, ts: stamp } });
-    try { await openPanel(tab); } catch (e) { /* le repli s'en charge */ }
-    try { await api.runtime.sendMessage({ type: 'uatu:panel-show', ...req }); } catch (e) { /* panneau pas encore chargé : il lira la clé */ }
-    await sleep(2500);
-    const left = (await api.storage.local.get(PANEL_KEY))[PANEL_KEY];
-    if (left && left.ts === stamp) { await api.storage.local.remove(PANEL_KEY); fallback(); }
+    // Implémentation commune dans background.js (résiste aux erreurs de storage.local de Safari).
+    if (typeof self.showInPanel === 'function') return self.showInPanel(req, tab, fallback);
+    return fallback();
   }
 
   api.contextMenus.onClicked.addListener((info, tab) => {
@@ -188,7 +182,7 @@
       return true; // réponse asynchrone
     }
     if (msg.type === 'site:tool' && msg.view === 'user' && typeof msg.q === 'string') {
-      // Bouton « Pseudo » de l'onglet Site : vue Pseudo dans la fenêtre Uatu
+      // Bouton « Pseudo » de « Cette page » : lecture Pseudo dans la fenêtre Uatu
       const q = msg.q.slice(0, 200);
       api.tabs.get(msg.tabId).then((tab) => showInPanel({ view: 'user', q, tabId: tab.id }, tab, api.runtime.getURL('site/user.html') + '?q=' + encodeURIComponent(q))).catch(() => {});
       sendResponse({ ok: true });

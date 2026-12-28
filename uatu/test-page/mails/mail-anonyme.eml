@@ -1,0 +1,14 @@
+Received: from envoi.example.com (envoi.example.com [198.51.100.9])
+	by mx.redaction.example with ESMTPS id b7; Mon, 21 Dec 2026 23:58:07 +0100
+Received-SPF: pass (mx.redaction.example: domain of source@example.com designates 198.51.100.9 as permitted sender) client-ip=198.51.100.9;
+X-Originating-IP: [203.0.113.132]
+From: Une source <source@example.com>
+To: redaction@redaction.example
+Subject: Les horaires du phare
+Date: Mon, 21 Dec 2026 22:58:03 +0000
+Message-ID: <a1b2c3@example.com>
+Content-Type: text/plain; charset=windows-1252
+Content-Transfer-Encoding: 8bit
+
+Regardez les entrées de la nuit du 14 : quelqu’un a donné l’itinéraire.
+Le badge utilisé coûtait 20 €.

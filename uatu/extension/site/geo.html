@@ -19,11 +19,25 @@
       <button type="submit" class="primary">Décoder</button>
     </form>
     <p id="status" class="hint"></p>
+    <details id="measure" class="card">
+      <summary><strong>Distance et azimut</strong><span id="m-sum" class="hint"></span></summary>
+      <div class="m-body">
+        <label for="m-from">Départ</label>
+        <div class="m-field"><input type="text" id="m-from" spellcheck="false" autocomplete="off" placeholder="48.8584, 2.2945"><button type="button" id="m-swap" class="ghost" title="Inverser le départ et l'arrivée">⇅</button></div>
+        <label for="m-to">Vers</label>
+        <textarea id="m-to" rows="2" spellcheck="false" placeholder="Un point, ou un azimut et une distance : 246° 12.5 km&#10;Une étape par ligne"></textarea>
+        <label id="m-chain-l" class="m-chain" hidden><input type="checkbox" id="m-chain" checked> Chaque étape part de la précédente</label>
+        <div id="m-map" role="region" aria-label="Carte du tracé" hidden></div>
+        <div id="m-out" aria-live="polite"></div>
+      </div>
+    </details>
     <div id="results"></div>
   </main>
   <script src="open-external.js"></script>
   <script src="geocodes.js"></script>
+  <script src="geomeasure.js"></script>
+  <script src="tracemap.js"></script>
+  <script src="../lib/keep.js"></script>
   <script src="geo.js"></script>
-  <script src="history.js"></script>
 </body>
 </html>

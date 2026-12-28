@@ -146,13 +146,52 @@
     return `${d}°${String(m).padStart(2, '0')}'${s.toFixed(1).padStart(4, '0')}"${v >= 0 ? pos : neg}`;
   };
   const NUM = '(\\d{1,3}(?:[.,]\\d+)?)';
-  const DMS_PART = new RegExp(`([NSEWO])?\\s*${NUM}\\s*[°º˚d]\\s*(?:${NUM}\\s*['′’´m]\\s*)?(?:${NUM}\\s*(?:["″”]|''|s)\\s*)?([NSEWO])?`, 'gi');
+  // « d » seul ne vaut un degré que suivi de minutes (48d51m) : sinon « 1 de », « 2 décembre » ou « 3D » feraient de faux lieux.
+  const DMS_PART = new RegExp(`(?:(?<![a-zà-ÿ])(nord|north|sud|south|ouest|west|est|east|[NSEWO]))?\\s*(?<![\\d.,])${NUM}\\s*(?:[°º˚]|deg(?![a-z])|d(?=\\s*\\d{1,2}(?:[.,]\\d+)?\\s*['′’´m]))\\s*(?:${NUM}\\s*['′’´m]\\s*)?(?:${NUM}\\s*(?:["″”]|''|’’|′′|s(?![a-zà-ÿ]))\\s*)?`, 'gi');
+  // Hémisphère écrit après la valeur : un mot entier (« nord »), ou une lettre qui ne commence pas un autre mot
+  // (« 2°19' Opéra » n'est pas à l'Ouest). « 0°7'WLondres » (cellules collées) reste lu W.
+  const HEMI_WORD = /^\s*(nord|north|sud|south|ouest|west|est|east)(?![a-zà-ÿ])/i;
+  const HEMI_LETTER = /^\s*([NSEWOnsewo])(?![A-Za-zÀ-ÿ])|^\s*([NSEWO])(?=[A-ZÀ-Þ][a-zß-ÿ])/;
+  const hemiAfter = (s) => { const m = s.match(HEMI_WORD) || s.match(HEMI_LETTER); return m && { len: m[0].length, h: (m[1] || m[2])[0] }; };
+  // Secondes sans leur signe (« 48°51'30 2°17'40 »). null : pas de nombre après les minutes ; bad : nombre collé qui n'est pas des secondes.
+  function bareSeconds(done, tail, minutes) {
+    const m = tail.match(/^\d+(?:[.,]\d+)?/), glued = !/\s$/.test(done);
+    if (!m) return null;
+    const n = m[0];
+    if (/^\s*(?:[°º˚]|deg(?![a-z]))/.test(tail.slice(n.length))) return null; // ce nombre commence la valeur suivante
+    const v = +n.replace(',', '.');
+    return v < 60 && !/[.,]/.test(minutes) ? { v, len: n.length, spaced: !glued } : glued ? { bad: true } : null;
+  }
   function parseDmsPair(text) {
     const parts = [];
-    for (const m of text.matchAll(DMS_PART)) {
-      const hemi = (m[1] || m[5] || '').toUpperCase();
+    DMS_PART.lastIndex = 0;
+    for (let m; (m = DMS_PART.exec(text));) {
+      const plain = { raw: m[0], end: DMS_PART.lastIndex };
+      const bare = m[3] && !m[4] ? bareSeconds(m[0], text.slice(DMS_PART.lastIndex), m[3]) : null;
+      if (bare && bare.v !== undefined) { DMS_PART.lastIndex += bare.len; m[0] = text.slice(m.index, DMS_PART.lastIndex); }
+      // « N 48°51' W 2°17' » : la lettre qui suit appartient à la valeur suivante.
+      const after = m[1] ? null : hemiAfter(text.slice(DMS_PART.lastIndex, DMS_PART.lastIndex + 40));
+      if (after) { m[0] = text.slice(m.index, DMS_PART.lastIndex + after.len); DMS_PART.lastIndex += after.len; }
+      // Deux valeurs loin l'une de l'autre dans un texte ne forment pas une paire.
+      if (parts.length && m.index - parts[0].index - parts[0].len > 40) parts.length = 0;
+      // « 48°51'30 S » : S majuscule après les secondes = Sud, sauf dans « 48D51M30S ».
+      const south = m[4] && !after && /\dS$|\d\sS$/.test(m[0].trim()) && !/\dM/.test(m[0]);
+      const hemi = (m[1] ? m[1][0] : after ? after.h : south ? 'S' : '').toUpperCase();
+      // Sans hémisphère, des mots entre les deux valeurs (« 3° toutes les 10 minutes, puis 120° ») : pas une paire.
+      if (parts.length && !hemi && !parts[0].hemi && /[a-zà-ÿ]/i.test(text.slice(parts[0].index + parts[0].len, m.index).replace(/\b(?:longitude|long|lon|lng|et|and)\b/gi, ''))) parts.length = 0;
+      // Deux latitudes ou deux longitudes de suite : ce n'est pas une paire non plus.
+      if (parts.length && hemi && parts[0].hemi && /[NS]/.test(hemi) === /[NS]/.test(parts[0].hemi)) parts.length = 0;
       const v = (+m[2].replace(',', '.')) + (m[3] ? +m[3].replace(',', '.') / 60 : 0) + (m[4] ? +m[4].replace(',', '.') / 3600 : 0);
-      parts.push({ v, hemi, index: m.index, len: m[0].length, raw: m[0] });
+      const part = { v: v + (bare && bare.v ? bare.v / 3600 : 0), hemi, index: m.index, len: m[0].length, raw: m[0], sec: !!m[4] || !!(bare && !bare.bad), spaced: !!(bare && bare.spaced), bad: !!(bare && bare.bad) || (/[.,]/.test(m[2]) && !!m[3]) }; // « 30,2°17' » : des degrés à virgule n'ont pas de minutes
+      const first = parts[0];
+      if (first) {
+        // Un nombre resté entre deux valeurs sans hémisphère : lecture incomplète. Mieux vaut ne rien montrer qu'un point à côté.
+        const left = !(first.hemi && hemi) && /\d/.test(text.slice(first.index + first.len, m.index));
+        // Secondes séparées par une espace : crues seulement si les deux valeurs en ont.
+        if (first.bad || part.bad || left || (first.spaced && !part.sec)) parts.length = 0;
+        else if (part.spaced && !first.sec) { part.v = v; part.len = plain.raw.length; }
+      }
+      parts.push(part);
       if (parts.length === 2) break;
     }
     if (parts.length < 2) return null;
@@ -210,7 +249,7 @@
       rest = rest.slice(r.end);
     }
     // Décimales : « 48.8566, 2.3522 » ou « 48.8566 N 2.3522 E »
-    for (const m of noUrl.matchAll(/(?<![\d.\w-])(-?\d{1,2}[.,]\d{3,})\s*°?\s*([NS](?![a-z]))?\s*[,;/ ]\s*(-?\d{1,3}[.,]\d{3,})\s*°?\s*([EWO](?![a-z]))?(?![\d.])/gi)) {
+    for (const m of noUrl.matchAll(/(?<![\d.\w-])(-?\d{1,2}[.,]\d{3,})\s*°?\s*((?:nord|north|sud|south|[NS])(?![a-zà-ÿ]))?\s*[,;/ ]\s*(-?\d{1,3}[.,]\d{3,})\s*°?\s*((?:ouest|west|est|east|[EWO])(?![a-zà-ÿ]))?(?![\d.])/gi)) {
       if (m[1].includes(',') && !/[ ;/]/.test(m[0].slice(m[1].length, m[0].length - m[3].length))) continue; // « 48,85,2,35 » ambigu
       let lat = +m[1].replace(',', '.'), lon = +m[3].replace(',', '.');
       if (m[2] && /S/i.test(m[2])) lat = -Math.abs(lat);
@@ -237,6 +276,12 @@
       ['Maidenhead', maidenheadEncode(lat, lon)]
     ].filter(([, v]) => v);
   }
+  // date « AAAA-MM-JJ » et heure « HH:MM » facultatives : aujourd'hui à midi par défaut.
+  function sunCalcUrl(lat, lon, date, time) {
+    const now = new Date(), p2 = (n) => String(n).padStart(2, '0');
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
+    return `https://www.suncalc.org/#/${lat.toFixed(5)},${lon.toFixed(5)},17/${d.replace(/-/g, '.')}/${/^\d{2}:\d{2}/.test(time || '') ? time.slice(0, 5) : '12:00'}/1/3`;
+  }
   function mapLinks(item) {
     if (item.lat == null) {
       if (item.w3w) return [{ name: 'what3words', url: `https://what3words.com/${enc(item.w3w)}` }];
@@ -250,13 +295,14 @@
       { name: 'OpenStreetMap', url: `https://www.openstreetmap.org/?mlat=${round(item.lat, 6)}&mlon=${round(item.lon, 6)}#map=17/${round(item.lat, 6)}/${round(item.lon, 6)}` },
       { name: 'Google Earth', url: `https://earth.google.com/web/search/${ll}` },
       { name: 'what3words', url: `https://what3words.com/${ll}` },
+      { name: 'SunCalc', url: sunCalcUrl(item.lat, item.lon), title: 'Position du soleil et direction des ombres à cet endroit' },
       { name: 'ADS-B Exchange', url: `https://globe.adsbexchange.com/?lat=${round(item.lat, 4)}&lon=${round(item.lon, 4)}&zoom=11`, title: 'Avions autour de ce point, en direct (bouton Replay pour une date passée)' },
       { name: 'Overpass Turbo', url: `https://overpass-turbo.eu/?C=${round(item.lat, 5)};${round(item.lon, 5)};16`, title: 'Requêtes OpenStreetMap centrées ici' },
       { name: 'findthatspot', url: 'https://www.findthatspot.io/', title: 'Trouver un endroit par combinaison d\'objets (église + pont + rivière…), dans le monde entier' },
       { name: 'movie-locations', url: 'https://movie-locations.com/', title: 'Lieux de tournage, classés par film : utile si l\'image vient d\'un film ou d\'une série' }
     ];
   }
-  const embedUrl = (lat, lon) => { const d = 0.006; return `https://www.openstreetmap.org/export/embed.html?bbox=${lon - d},${lat - d / 2},${lon + d},${lat + d / 2}&layer=mapnik&marker=${lat},${lon}`; };
+  const embedUrl = (lat, lon, span) => { const d = span || 0.006; return `https://www.openstreetmap.org/export/embed.html?bbox=${lon - d},${lat - d / 2},${lon + d},${lat + d / 2}&layer=mapnik&marker=${lat},${lon}`; };
 
-  root.UATU_GEO = { findAll, convert, mapLinks, embedUrl, geohashDecode, geohashEncode, olcDecode, olcEncode, mgrsDecode, mgrsEncode, utmDecode, maidenheadDecode, maidenheadEncode, toUtm, fromUtm };
+  root.UATU_GEO = { findAll, convert, mapLinks, embedUrl, sunCalcUrl, geohashDecode, geohashEncode, olcDecode, olcEncode, mgrsDecode, mgrsEncode, utmDecode, maidenheadDecode, maidenheadEncode, toUtm, fromUtm };
 })(typeof self !== 'undefined' ? self : this);

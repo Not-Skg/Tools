@@ -92,8 +92,11 @@
   <nav class="toc">
     <a href="#images">1. Images</a>
     <a href="#videos">1 bis. Vidéos</a>
+    <a href="#son">1 ter. Son et morse</a>
+    <a href="#transcription">1 quater. Transcription</a>
     <a href="#cache">2. Caché dans la page</a>
     <a href="#contacts">3. Mails et téléphones</a>
+    <a href="#eml">3 bis. Mails .eml</a>
     <a href="#reseaux">4. Réseaux sociaux</a>
     <a href="#ids">5. ID, traceurs, IP, dates</a>
     <a href="#agenda">6. Agenda Google</a>
@@ -105,6 +108,11 @@
     <a href="#documents">12. Documents liés</a>
     <a href="#iframe">13. Iframe</a>
     <a href="#capture">14. Capture pleine page</a>
+    <a href="#notes">15. Carnet</a>
+    <a href="#carte">16. Carte</a>
+    <a href="#carnet-localiser">17. Ajouter au carnet et localiser</a>
+    <a href="#telechargements">18. Fichiers à télécharger</a>
+    <a href="#fichiers-carte">19. GPX, KML et CSV sur la carte</a>
   </nav>
 </header>
 
@@ -113,7 +121,7 @@
 <!-- ===================================================== 1. IMAGES -->
 <section id="images">
   <h2>1. Images</h2>
-  <p class="how">Clic droit sur une image : <b>Uatu › Exiftool</b>, <b>RIS GG Lens / Yandex / Bing / TinEye / ALL</b>. Popup › onglet <b>Médias &amp; docs</b> › pastille <b>Images</b> : doit aussi lister l'og:image, le favicon, le srcset haute déf., le fond CSS, le poster vidéo, l'image lazy, l'image masquée et le lien direct.</p>
+  <p class="how">Clic droit sur une image : <b>Uatu › Exiftool</b>, <b>RIS GG Lens / Yandex / Bing / TinEye / ALL</b>. Onglet <b>Cette page</b> › section <b>Images</b> : doit aussi lister l'og:image, le favicon, le srcset haute déf., le fond CSS, le poster vidéo, l'image lazy, l'image masquée et le lien direct.</p>
   <p class="warn">Attention : la recherche inversée donne l'<b>URL</b> de l'image au moteur. Une URL en <code>localhost</code> n'est pas joignable par Lens, Yandex, Bing ou TinEye : pour tester la RIS, utilise la première image (hébergée sur Wikimedia Commons). Les images locales servent à Exiftool.</p>
 
   <div class="grid">
@@ -132,6 +140,18 @@
     <figure>
       <img src="img/anim.gif" alt="GIF avec commentaire" width="400" height="300">
       <figcaption><b>GIF</b> : bloc commentaire (pseudo <i>darkfox_1337</i>), XMP créateur, et données après le marqueur de fin.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/anim-flash.gif" alt="GIF animé avec une image très brève" width="400" height="300">
+      <figcaption><b>GIF animé</b> : 5 images de 800 ms, sauf l'<b>image 3</b> (fond rose, « IMAGE 3 CACHEE flag{gif_10ms} ») qui ne dure que <b>10 ms</b> : invisible à l'œil. Exiftool doit afficher les 5 images, « en boucle », et signaler « 1 image très brève (60 ms ou moins) : n° 3 ».</figcaption>
+    </figure>
+    <figure>
+      <img src="img/retouche-rue-sombre.jpg" alt="Photo sombre et penchée d'une plaque de rue" width="600" height="400">
+      <figcaption>Photo sombre et penchée. Clic droit &gt; Uatu &gt; Lire un QR code : https://not-skg.fr/Toolbox/Toolbox. Puis Retoucher : entourer la plaque, Lumière auto, Recadrer, Redresser à +12° : on doit lire RUE DES ARCHIVES.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/retouche-panneau-biais.jpg" alt="Panneau bleu vu de biais" width="600" height="420">
+      <figcaption>Panneau vu de biais. Exiftool &gt; Retoucher &gt; Déformer &gt; Mettre à plat : poser les 4 coins sur ceux du panneau, Appliquer. On doit obtenir un panneau de face, une fois et demie plus large que haut.</figcaption>
     </figure>
     <figure>
       <img src="img/png-text.png" alt="PNG avec blocs texte" width="500" height="300">
@@ -171,7 +191,7 @@
 <!-- ===================================================== 1 bis. VIDÉOS -->
 <section id="videos">
   <h2>1 bis. Vidéos</h2>
-  <p class="how">Popup › onglet <b>Médias &amp; docs</b> › pastille <b>Vidéos</b>. Pour chaque fichier MP4/MOV : <b>Métadonnées</b> (lecture de l'en-tête), <b>Images clés</b> (fréquence réglable, capture faite dans l'extension), <b>Montrer</b>, <b>Ouvrir</b> et <b>yt-dlp</b> (copie <code>yt-dlp --write-info-json --write-thumbnail "…"</code>). Vidéos générées avec ffmpeg, métadonnées factices. La ligne « Lu » dit « 1 requête partielle » pour les grosses vidéos et « fichier entier » pour les petites (selon la réponse du serveur Python).</p>
+  <p class="how">Onglet <b>Cette page</b> › section <b>Vidéo &amp; audio</b>. Pour chaque fichier MP4/MOV : <b>Métadonnées</b> (lecture de l'en-tête), <b>Images clés</b> (fréquence réglable, capture faite dans l'extension), <b>Montrer</b>, <b>Ouvrir</b> et <b>yt-dlp</b> (copie <code>yt-dlp --write-info-json --write-thumbnail "…"</code>). Vidéos générées avec ffmpeg, métadonnées factices. La ligne « Lu » dit « 1 requête partielle » pour les grosses vidéos et « fichier entier » pour les petites (selon la réponse du serveur Python).</p>
   <table class="geo">
     <tr><th>Vidéo</th><th>Attendu</th></tr>
     <tr><td><b>Balise video</b> avec poster : <code>videos/drone-paris.mp4</code> (ci-dessous)</td><td>Pastille « balise vidéo », 640×360, durée 0:12. Métadonnées : <b>GPS 48.858400, 2.294500 (alt. 35 m)</b> via ©xyz, Fabricant DJI, Modèle « Mini 4 Pro (factice) », créée 14/07/2024 10:32:05 UTC, titre « Survol Tour Eiffel (factice) », artiste Jean Testeur, commentaire, logiciel d'encodage Lavf (ffmpeg), H.264 + AAC. Images clés : 12 s de mire avec compteur.</td></tr>
@@ -204,10 +224,43 @@
   </div>
 </section>
 
+<!-- ===================================================== 1 ter. SON ET MORSE -->
+<section id="son">
+  <h2>1 ter. Son et morse</h2>
+  <p class="how">Onglet <b>Cette page</b> › section <b>Vidéo &amp; audio</b> › ouvrir le fichier son ou vidéo › bloc <b>Son</b> (Onde / Spectrogramme, zoom − + Tout) puis bloc <b>Morse</b> (Copier le texte, Copier le morse, Décoder). L'analyse est faite dans l'extension, rien n'est envoyé.</p>
+  <table class="geo">
+    <tr><th>Fichier</th><th>Attendu</th></tr>
+    <tr><td><b>Balise video</b> : <code>videos/video-morse-cache.mp4</code> (ci-dessous, 0:14)</td><td>Morse trouvé <b>par le ton seulement</b> (≈1 800 Hz, caché sous un autre son, l'onde seule ne le montre pas ; regarde le Spectrogramme) : « <b>LA CLE EST SOUS LE PONT</b> » (<code>.-.. .- / -.-. .-.. . / …</code>), ~22 mots/min.</td></tr>
+  </table>
+  <div class="grid">
+    <figure>
+      <video src="videos/video-morse-cache.mp4" width="480" controls preload="metadata"></video>
+      <figcaption><b>video-morse-cache.mp4</b> : morse caché dans la bande son.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================================================== 1 quater. TRANSCRIPTION -->
+<section id="transcription">
+  <h2>1 quater. Transcription</h2>
+  <p class="how">Onglet <b>Cette page</b> › section <b>Vidéo &amp; audio</b> › ouvrir le fichier son › bouton <b>Transcrire</b>. La langue doit être détectée toute seule. Voix de synthèse macOS (commande <code>say</code>), phrases inventées. Une transcription peut différer un peu (ponctuation, chiffres écrits en lettres ou en chiffres) : c'est le sens et la langue qui comptent.</p>
+  <table class="geo">
+    <tr><th>Fichier</th><th>Attendu</th></tr>
+    <tr><td><b>Français</b> : <code>audio/parole-fr.m4a</code> (0:07, AAC, voix Thomas)</td><td>Langue : <b>français</b>. « Rendez-vous jeudi à vingt-deux heures (22 h), quai numéro sept, au port de Marseille. Le mot de passe est : tournesol. »</td></tr>
+    <tr><td><b>Japonais</b> : <code>audio/parole-ja.mp3</code> (0:06, MP3, voix Kyoko)</td><td>Langue : <b>japonais</b>. « 明日の朝九時に、東京駅の北口で会いましょう。合言葉は、さくらです。 » (Rendez-vous demain à 9 h du matin à la sortie nord de la gare de Tokyo. Le mot de passe est « sakura ».) Les kanji peuvent varier : 9時 / 九時, さくら / 桜.</td></tr>
+    <tr><td><b>Russe</b> : <code>audio/parole-ru.wav</code> (0:04, WAV mono 16 kHz, voix Milena)</td><td>Langue : <b>russe</b>. « Посылка будет в камере хранения номер сорок два (42). Код: волна. » (Le colis sera à la consigne numéro 42. Code : « volna », vague.)</td></tr>
+  </table>
+  <div class="grid">
+    <figure><audio src="audio/parole-fr.m4a" controls preload="metadata"></audio><figcaption><b>parole-fr.m4a</b> : français.</figcaption></figure>
+    <figure><audio src="audio/parole-ja.mp3" controls preload="metadata"></audio><figcaption><b>parole-ja.mp3</b> : japonais.</figcaption></figure>
+    <figure><audio src="audio/parole-ru.wav" controls preload="metadata"></audio><figcaption><b>parole-ru.wav</b> : russe.</figcaption></figure>
+  </div>
+</section>
+
 <!-- ===================================================== 2. CACHÉ -->
 <section id="cache">
   <h2>2. Caché dans la page</h2>
-  <p class="how">Popup › <b>Analyser le site</b> : onglets commentaires HTML et éléments masqués. Bouton <b>Montrer</b> : l'élément masqué doit s'afficher 6 s puis disparaître. <b>Comparer avec le HTML source</b> : un bloc et un commentaire sont ajoutés par JavaScript après le chargement (absents du source).</p>
+  <p class="how">Onglet <b>Cette page</b>, plus bas que Images, Vidéo &amp; audio et Documents et autres fichiers : sections <b>Commentaires HTML</b> et <b>Éléments masqués</b>. Bouton <b>Montrer</b> : l'élément masqué doit s'afficher 6 s puis disparaître. <b>Comparer avec le HTML source</b> : un bloc et un commentaire sont ajoutés par JavaScript après le chargement (absents du source).</p>
 
   <!-- Commentaire de section : le flag de l'épreuve est dans l'élément #secret-1 -->
   <!--
@@ -289,6 +342,17 @@
     // Mail présent seulement dans un script inline
     var supportConfig = { contact: "script.only@uatu-test.example", retries: 3 };
   </script>
+</section>
+
+<!-- ===================================================== 3 bis. MAILS .EML -->
+<section id="eml">
+  <h2>3 bis. Mails .eml</h2>
+  <p class="how">Télécharger le fichier, puis l'ouvrir avec la <b>flèche de l'en-tête</b> d'Uatu ou le <b>glisser</b> dans Uatu. Mails inventés (domaines et IP réservés aux exemples). Rien n'est chargé ni envoyé.</p>
+  <table class="geo">
+    <tr><th>Fichier</th><th>Attendu</th></tr>
+    <tr><td><a href="mails/mail-piege.eml" download>mail-piege.eml</a></td><td>Origine 203.0.113.77 « falsifiable », remis par 198.51.100.24 « notée à l'arrivée », <b>5 points à vérifier</b>, <b>5 pièces jointes</b>, <b>1 pixel</b> espion. Ouvrir <code>message-vocal.wav</code>, <code>logo.png</code> et le mail joint, en revenant au mail à chaque fois ; « Enregistrer » le PDF.</td></tr>
+    <tr><td><a href="mails/mail-anonyme.eml" download>mail-anonyme.eml</a></td><td>Origine <b>203.0.113.132</b>, lue dans l'en-tête X-Originating-IP. Texte en windows-1252 : les accents et le « € » doivent s'afficher correctement.</td></tr>
+  </table>
 </section>
 
 <!-- ===================================================== 4. RÉSEAUX -->
@@ -399,6 +463,38 @@
     <tr><td>Geohash (sélection)</td><td class="sel">u09tunqu9</td><td>Tour Eiffel</td></tr>
     <tr><td>Maidenhead (sélection)</td><td class="sel">JN18du</td><td>Paris</td></tr>
   </table>
+  <h3 id="lieux-mal-tapees">Coordonnées mal tapées</h3>
+  <p class="how">Sélectionner seulement la valeur (cellule du milieu) puis clic droit › <b>Uatu : localiser ce code</b>, ou la coller dans la barre de l'onglet <b>Outils</b> (lue comme Lieu). Dans Cette page › Lieux et coordonnées, les cinq premières valeurs sont aussi listées ; celle de Sydney y tombe dans l'hémisphère nord, faute de lettre : c'est attendu.</p>
+  <table class="geo">
+    <tr><th>Défaut</th><th>Valeur (à sélectionner)</th><th>Lieu attendu</th></tr>
+    <tr><td>Hémisphère manquant :</td><td class="sel">33°51' 24.5", 151°12' 54.7"</td><td>→ Opéra de Sydney : quatre choix d'hémisphère proposés, prendre « S E »</td></tr>
+    <tr><td>Espaces au lieu des symboles :</td><td class="sel">48 51 30 N 2 17 40 E</td><td>→ Tour Eiffel</td></tr>
+    <tr><td>Virgules décimales :</td><td class="sel">48,8584 2,2945</td><td>→ Tour Eiffel</td></tr>
+    <tr><td>Apostrophes typographiques, « nord » et « est » en lettres :</td><td class="sel">48° 51’ 30’’ nord, 2° 17’ 40’’ est</td><td>→ Tour Eiffel</td></tr>
+    <tr><td>Forme aéronautique collée :</td><td class="sel">485130N 0021740E</td><td>→ Tour Eiffel</td></tr>
+    <tr><td>Longitude en premier :</td><td class="sel">151.2152, -33.8568</td><td>→ Opéra de Sydney, avec l'avertissement « Ordre inversé »</td></tr>
+  </table>
+
+  <h4 id="lieux-colle">Coordonnée collée à un mot (sans séparateur)</h4>
+  <table class="geo"><tr><td>48°52'19"N 2°19'54"</td><td>Opéra</td></tr></table>
+  <p class="how">→ Dans Cette page › Lieux et coordonnées : lat 48.8719 et lon 2.3317, à l'<b>Est</b> (Opéra Garnier). Le « O » d'« Opéra » ne doit plus être lu comme Ouest (pas de longitude négative).</p>
+
+  <h3 id="lieux-mesure">Distance et azimut (Carte › Fiche du lieu)</h3>
+  <p class="how">Coller le départ dans la barre de l'onglet <b>Outils</b> (lu comme Lieu) : il s'affiche sur la carte, en bas. Bouton <b>Fiche du lieu</b> › <b>Distance et azimut</b> : coller chaque étape. Les points d'arrivée sont écrits « lat … et lon … » pour ne pas créer de lieux en trop dans Cette page.</p>
+  <table class="geo">
+    <tr><th>Départ</th><th>Vers (une ligne par étape)</th><th>Résultat attendu (sphère)</th></tr>
+    <tr><td class="sel">48.8584, 2.2945</td><td class="sel">40.6892, -74.0445</td><td>→ Distance 5837,42 km, azimut 291,76° (ONO)</td></tr>
+    <tr><td class="sel">48.8584, 2.2945</td><td>→ <span class="sel">300° 120 km<br>190° 85.5 km<br>48.8584, 2.2945</span></td><td>→ <b>Carte dans le panneau</b> : un triangle, repère 1 près de Rouen, « Départ · 3 » à Paris (le tracé revient au départ). Sélectionner les trois lignes d'un coup et les coller dans « Vers ».</td></tr>
+    <tr><td class="sel">48.8584, 2.2945</td><td>→ <span class="sel">300° 120 km</span><br>→ <span class="sel">190° 85.5 km</span></td><td>→ Étape 1 : lat 49.389149 et lon 0.858615<br>Étape 2 : lat 48.631733 et lon 0.656589</td></tr>
+  </table>
+
+  <h3>Pièges pour Cette page</h3>
+  <p class="how">Aucune de ces phrases ne doit créer de lieu dans « Lieux et coordonnées ».</p>
+  <ul class="geo-traps">
+    <li>Réunions le 1 décembre et le 2 décembre.</li>
+    <li>Vidéo en deux morceaux : partie 2 de 2, partie 1 de 3.</li>
+    <li>Rendu en image 3D et 2D.</li>
+  </ul>
   <p>Liens de cartes :
     <a href="https://www.google.com/maps/@48.8583701,2.2944813,17z">Google Maps @</a> ·
     <a href="https://www.google.com/maps/place/Lille/@50.62925,3.057256,13z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d50.62925!4d3.057256">Google Maps place</a> ·
@@ -464,6 +560,19 @@
     <tr><td>Coordonnées (sélection)</td><td class="sel">48.858370, 2.294481</td><td>Boutons de cartes</td></tr>
     <tr><td>SIREN sans mot-clé</td><td class="sel">904128733</td><td>Reconnu dans Décoder (pas de mot-clé exigé)</td></tr>
     <tr><td>Adresse ETH seule</td><td class="sel">0x1c76c8616fb0569416260769d659f687c2b8bf3b</td><td>Ethereum dans Décoder</td></tr>
+  </table>
+
+  <h3 id="chiffres-lettres">Chiffres en lettres</h3>
+  <p class="how">Sélectionner seulement la suite de nombres (cellule du milieu) puis clic droit › <b>Uatu : décoder la sélection</b>, ou la barre de l'onglet <b>Outils</b> (lue comme Code). Codes ASCII, A1Z26 (1 = A) et clavier de téléphone (444 = I). Si une lecture donne de vrais mots, elle seule s'affiche.</p>
+  <table class="geo">
+    <tr><th>Type</th><th>Valeur</th><th>Résultat attendu</th></tr>
+    <tr><td>ASCII décimal</td><td class="sel">76 101 32 112 104 97 114 101 32 100 101 32 85 97 116 117</td><td>ASCII → « Le phare de Uatu »</td></tr>
+    <tr><td>A1Z26</td><td class="sel">12-5 16-8-1-18-5</td><td>A1Z26 → « LE PHARE »</td></tr>
+    <tr><td>Clavier de téléphone</td><td class="sel">555 33 0 7 44 2 777 33</td><td>Clavier de téléphone → « LE PHARE »</td></tr>
+    <tr><td>ASCII → coordonnées</td><td class="sel">52 56 46 56 53 56 52 44 32 50 46 50 57 52 53</td><td>ASCII → « 48.8584, 2.2945 », puis bouton « Continuer : Lieu »</td></tr>
+    <tr><td>A1Z26 sans mot</td><td class="sel">20-24-11-2-17-9 4-22-16</td><td>A1Z26 → « TXKBQI DVP », avec les boutons « Décoder ces lettres » et « Vigenère (CyberChef) »</td></tr>
+    <tr><td>Téléphone (piège)</td><td class="sel">06 39 98 12 34</td><td>Aucune lecture en lettres</td></tr>
+    <tr><td>Date (piège)</td><td class="sel">23/12/2026</td><td>Aucune lecture en lettres</td></tr>
   </table>
 
   <h3>URL avec paramètres (bouton Unfurl)</h3>
@@ -553,7 +662,9 @@
 <!-- ===================================================== 11. DOMAINE, INFRA, FICHIERS -->
 <section id="fichiers">
   <h2>11. Domaine, infra et fichiers du site</h2>
-  <p class="how">Onglet Site › <b>Fichiers du site</b>. Le serveur local sert :</p>
+  <p class="how"><b>Documents archivés</b> (rien à montrer ici, localhost n'est pas archivé) : Cette page &gt; Domaine et infra, taper ssi.gouv.fr dans Domaine, puis Archives du web &gt; Wayback Machine &gt; Documents archivés. Attendu : une liste de PDF.</p>
+  <p class="how"><b>Comparer à une archive</b> : ouvrir https://wodegereoke.com/contact, puis Cette page &gt; Archives du web &gt; Comparer à une archive, et choisir la capture du 19/04/2026.</p>
+  <p class="how">Onglet Cette page › <b>Fichiers du site</b>. Le serveur local sert :</p>
   <ul>
     <li><a href="/robots.txt">/robots.txt</a> : chemins sensibles (wp-admin, backup, preprod, .git, exports…), groupes GPTBot/CCBot, commentaire avec un mail, et <code>Sitemap:</code> vers <code>/sitemap_uatu.xml</code> (pas l'emplacement standard : Uatu doit suivre robots.txt).</li>
     <li><a href="/sitemap.xml">/sitemap.xml</a> : index de sitemaps ; <a href="/sitemap_uatu.xml">/sitemap_uatu.xml</a> : URL avec dates, images, et pages « preprod », « admin-old », « brouillons ».</li>
@@ -569,7 +680,7 @@
 <!-- ===================================================== 12. DOCUMENTS LIÉS -->
 <section id="documents">
   <h2>12. Documents liés</h2>
-  <p class="how">Popup › onglet <b>Médias &amp; docs</b> › pastille <b>Documents</b> (déplacée depuis l'onglet Site) : liste les liens et iframes vers des documents. Le bouton <b>Métadonnées</b> télécharge le fichier sur clic et affiche ce qui est attendu à droite. Fichiers générés par <code>scripts/make_test_docs.py</code>, tous factices.</p>
+  <p class="how">Onglet <b>Cette page</b> › section <b>Documents et autres fichiers</b> (après Vidéo &amp; audio) : liste les liens et iframes vers des documents. Le bouton <b>Métadonnées</b> télécharge le fichier sur clic et affiche ce qui est attendu à droite. Fichiers générés par <code>scripts/make_test_docs.py</code>, tous factices.</p>
   <table class="geo">
     <tr><th>Document</th><th>Attendu avec « Métadonnées »</th></tr>
     <tr><td><a href="docs/rapport-annuel-2024.pdf">Rapport annuel 2024 (PDF)</a></td><td>Auteur « Jérôme Factice / Jean Testeur » (UTF-16, accents), Société UATU TEST SAS, créé 12/03/2024, modifié 15/07/2024, logiciel Microsoft Word, producteur « Microsoft: Print To PDF », XMP : ID du document, historique (InDesign, Acrobat), 2 pages</td></tr>
@@ -610,6 +721,147 @@
     <li><a href="capture-longue.html">Page de 40 000 px</a> : 40 bandes numérotées. Attendu : plusieurs fichiers <code>_partie1.png</code>, <code>_partie2.png</code>… (3 sur un écran standard, 5 sur un écran Retina), sans bande manquante ni répétée.</li>
   </ul>
   <p><a href="#haut">Retour en haut</a></p>
+</section>
+
+<!-- ===================================================== 15. NOTES -->
+<section id="notes">
+  <h2>15. Carnet</h2>
+  <p class="how">Bouton <b>Carnet</b>, en bas d'Uatu (l'ancien onglet Notes) : il s'ouvre par-dessus l'onglet en cours, seul ou avec la carte. Rien n'est envoyé : tout reste sur le Mac.</p>
+  <ol>
+    <li>Ouvrir le Carnet, créer une note (<b>+</b>), cliquer <b>Page</b> : le lien inséré doit porter le titre « Uatu · page de test (données factices) » et l'adresse <code>http://localhost:8765/</code> (avec l'ancre si l'URL en a une).</li>
+    <li>Coller le Markdown ci-dessous sous le lien, puis passer en <b>Lire</b> (⌘E) : titre, gras, italique, ==surligné== en surbrillance, cases à cocher cliquables, tableau, bloc de code. La balise HTML reste du texte. L'image du web n'est <b>pas</b> chargée d'emblée : un bouton <b>Afficher l'image</b> la demande une seule fois (sans cookies ni référent), puis elle s'affiche et reste gardée sur le Mac.</li>
+    <li>Images locales : copier une image de cette page (par exemple la photo de la section 1) et la coller dans la note, ou la glisser, ou utiliser le bouton <b>Image</b> ; elle s'affiche dans « Lire », un clic la montre en taille réelle. « .md » donne alors un .zip (note + dossier images).</li>
+    <li>Fermer le panneau, le rouvrir : la note est toujours là.</li>
+  </ol>
+  <pre class="sel"># Piste du phare
+**Suspect** : *darkfox_1337* — ==à confirmer==
+- [x] Exif de la photo
+- [ ] Wayback de la page contact
+  - [ ] capture du 19/04
+
+| Indice | Source |
+|---|---|
+| flag{gif_10ms} | anim-flash.gif |
+
+`code inline` et :
+
+```
+yt-dlp --write-info-json URL
+```
+
+![image du web](http://localhost:8765/img/og-image.png)
+&lt;b&gt;html brut&lt;/b&gt;</pre>
+</section>
+
+<!-- ===================================================== 16. CARTE -->
+<section id="carte">
+  <h2>16. Carte</h2>
+  <p class="how">Bouton <b>Carte</b>, en bas d'Uatu › <b>Mes points</b> › <b>Importer</b> : coller le bloc ci-dessous. Attendu à l'aperçu : <b>4 lieux lus</b> (Tour Eiffel, Lyon, Brest, et un point sans nom à Marseille) et <b>1 ligne signalée</b> (« pas un lieu »). Fermer puis rouvrir Uatu : les points sont toujours là.</p>
+  <pre class="sel">Tour Eiffel, 48.8584, 2.2945
+Lyon : 45°45'35"N 4°50'32"E
+pas un lieu
+Brest;48,3904;-4,4861
+43.2965, 5.3698</pre>
+
+  <h3 id="carte-satellite">Satellite, Street View et lieux du plan</h3>
+  <ol>
+    <li>Importer seulement la ligne <span class="sel">Tour Eiffel, 48.8584, 2.2945</span> (ou la garder depuis le bloc ci-dessus).</li>
+    <li>Bouton <b>Plan / Satellite</b> : photo aérienne IGN autour de la tour. Le choix reste après fermeture d'Uatu.</li>
+    <li>Clic droit (ou Ctrl + clic) à côté du point : le menu d'<b>Uatu</b> s'affiche, pas celui de Safari. Choisir <b>Street View</b> : nouvel onglet Safari au pied de la tour.</li>
+    <li>Bouton <b>POI</b> (l'ancien « Bars, hôtels… »), en zoomant jusqu'au quartier : les noms des lieux du plan apparaissent, aussi en satellite.</li>
+    <li id="carte-poi">Cliquer le nom ou l'icône d'un bar ou d'un hôtel : étiquette avec son nom, son type, « Ajouter à ma carte » et « Street View ». Cliquer « Ajouter à ma carte » : il devient un de tes points, avec son nom.</li>
+    <li>Outil <b>Distance</b> : survoler un POI, il est entouré. Le cliquer, puis cliquer un autre POI et « Terminer » : la mesure part et arrive exactement sur les deux lieux. Refaire en Plan puis en Satellite.</li>
+    <li>Outil <b>Point</b> sur un POI : le point prend son nom. Bouton <b>POI</b> désactivé : plus de clic ni d'accroche, le point se pose librement.</li>
+  </ol>
+
+  <h3 id="carte-recherche">Barre de recherche</h3>
+  <p class="how">Barre en haut de la carte (raccourci <kbd>/</kbd>). Pendant la frappe, seuls tes éléments et les coordonnées sont cherchés, sur place. La recherche en ligne ne part qu'avec <b>Entrée</b>, et seul le texte tapé est envoyé.</p>
+  <table class="geo">
+    <tr><th>Taper</th><th>Attendu</th></tr>
+    <tr><td class="sel">tour eiffel</td><td>→ puis Entrée : des résultats, sans la ligne « Photon ne répond pas ». Choisir le premier : la carte s'y centre, avec une étiquette « Ajouter à ma carte » et « Street View ». Cliquer « Ajouter à ma carte ».</td></tr>
+    <tr><td class="sel">10 rue de rivoli paris</td><td>→ puis Entrée : l'adresse dans le 4e arrondissement (le chiffre fait aussi interroger l'IGN).</td></tr>
+    <tr><td class="sel">Reykjavik</td><td>→ puis Entrée : la ville en Islande (recherche monde).</td></tr>
+    <tr><td class="sel">48.8584 2.2945</td><td>→ trouvé pendant la frappe, sans Entrée ni requête.</td></tr>
+    <tr><td class="sel">Brest</td><td>→ Entrée cherche la ville. Le geohash « brest » est seulement proposé dessous. Si le bloc d'import ci-dessus a été importé, ton point « Brest » apparaît dès la frappe, avant les résultats en ligne.</td></tr>
+  </table>
+  <h4 id="carte-recherche-codes">Codes de localisation dans la barre</h4>
+  <p class="how">Essayer chaque ligne deux fois : dans la petite carte du bas, puis après <b>Agrandir</b>. Les deux ont la même barre.</p>
+  <table class="geo">
+    <tr><th>Taper</th><th>Attendu</th></tr>
+    <tr><td class="sel">8FW4V75V+8Q</td><td>→ plus code : tour Eiffel, sans requête.</td></tr>
+    <tr><td class="sel">31udq4825111932</td><td>→ MGRS en minuscules, sans espaces : tour Eiffel.</td></tr>
+    <tr><td class="sel">31U 448251 5411932</td><td>→ UTM : tour Eiffel.</td></tr>
+    <tr><td class="sel">u09tunqu</td><td>→ geohash : tour Eiffel, à 19 m près.</td></tr>
+    <tr><td class="sel">IO91wm</td><td>→ Maidenhead : Londres, à 4,6 km près.</td></tr>
+    <tr><td class="sel">V75V+8Q Paris</td><td>→ Entrée : le code complet 8FW4V75V+8Q, près de Paris. Entrée encore : tour Eiffel.</td></tr>
+    <tr><td class="sel">///filled.count.soap</td><td>→ ouvre what3words dans un nouvel onglet Safari.</td></tr>
+    <tr><td class="sel">geohash brest</td><td>→ lit le geohash : un point dans l'océan Arctique.</td></tr>
+  </table>
+</section>
+
+<!-- ===================================================== 17. AJOUTER AU CARNET ET LOCALISER -->
+<section id="carnet-localiser">
+  <h2>17. Ajouter au carnet et localiser</h2>
+  <p class="how">Uatu ouvert à côté de Safari, sur n'importe quel onglet. Les ajouts vont dans la note ouverte du <b>Carnet</b> ; le lieu localisé s'affiche sur la <b>Carte</b>, en bas, sans quitter l'onglet en cours et sans rien enregistrer avant <b>Garder</b>.</p>
+
+  <h3 id="carnet-texte">Un texte au carnet</h3>
+  <p class="sel">Le contact darkfox_1337 attend le colis près du phare de la pointe. Mot de passe : goéland.</p>
+  <p class="how">Sélectionner le paragraphe ci-dessus, clic droit › <b>Uatu : ajouter au carnet</b>. → Le Carnet s'ouvre en bas et la note gagne une citation (ligne commençant par « &gt; ») avec ce texte, suivie d'un lien « Uatu · page de test (données factices) » vers cette page.</p>
+
+  <h3 id="carnet-image">Une image au carnet</h3>
+  <figure>
+    <img src="img/poster.jpg" alt="Affiche de test" width="320" height="180">
+    <figcaption>Clic droit sur l'image › <b>Uatu</b> › <b>Ajouter au carnet</b>. → L'image apparaît dans la note (copiée sur le Mac, en une requête) avec le lien de cette page dessous. Fermer puis rouvrir Uatu : elle est toujours là.</figcaption>
+  </figure>
+
+  <h3 id="localiser">Localiser une sélection</h3>
+  <p class="how">Sélectionner la valeur (cellule du milieu), clic droit › <b>Uatu : localiser ce code</b>.</p>
+  <table class="geo">
+    <tr><th>Cas</th><th>Sélectionner</th><th>Attendu</th></tr>
+    <tr><td>Coordonnées simples :</td><td class="sel">45.7640, 4.8357</td><td>→ un point à Lyon, au centre de la carte. Le bandeau dit « Pas encore gardé », avec <b>Garder</b>, <b>Distance</b> et <b>+ Carnet</b>. <b>Garder</b> : il rejoint Mes points.</td></tr>
+    <tr><td>Trois points d'un coup :</td><td><span class="sel">43.2965, 5.3698<br>44.8378, -0.5792<br>50.6292, 3.0573</span></td><td>→ sélectionner les trois lignes ensemble. Trois points, à Marseille, Bordeaux et Lille, avec ‹ et › pour passer de l'un à l'autre (1/3).</td></tr>
+    <tr><td>Sans hémisphère :</td><td class="sel">48°51'30 2°17'40</td><td>→ le bandeau dit « Hémisphère à choisir dans la fiche ». Le point est d'abord posé au nord et à l'est (au pied de la tour Eiffel). <b>Fiche du lieu</b> : quatre boutons d'hémisphère ; changer de bouton déplace le point. Dans Cette page › Lieux et coordonnées, la même valeur doit aussi donner lat 48.858333 et lon 2.294444, secondes comprises.</td></tr>
+  </table>
+</section>
+
+<!-- ===================================================== 18. FICHIERS À TÉLÉCHARGER -->
+<section id="telechargements">
+  <h2>18. Fichiers à télécharger</h2>
+  <p class="how">Onglet <b>Cette page</b>. Chaque fichier n'apparaît que dans une section : une image dans <b>Images</b>, un son ou une vidéo dans <b>Vidéo &amp; audio</b>, le reste dans <b>Documents et autres fichiers</b> (après Vidéo &amp; audio). Rien n'est téléchargé avant un clic sur <b>Analyser</b> ; les fichiers sont factices et servis par le serveur local.</p>
+  <table class="geo" id="dl-cas">
+    <tr><th>Sur la page</th><th>Attendu (Documents et autres fichiers, sauf les deux images)</th></tr>
+    <tr><td><a href="/files/ab12/meeting.png?token=abc">meeting.png</a></td><td>→ seulement dans <b>Images</b>, en premier, avec l'étiquette verte « ⬇ à télécharger ». Absent de Documents et autres fichiers. L'image montre « Réunion 22:00, quai 7 ».</td></tr>
+    <tr><td><a href="/files/indices.zip">Archive</a></td><td>→ « indices.zip », même si le lien dit seulement « Archive ». <b>Analyser</b> : une archive avec indice.txt.</td></tr>
+    <tr><td><a href="/get/77">rapport.pdf</a></td><td>→ « rapport.pdf » : l'adresse n'a pas d'extension, le nom vient du texte du lien. <b>Analyser</b> : fiche PDF (le contenu est un vrai PDF).</td></tr>
+    <tr><td><a href="/export/9" download="liste.csv">Exporter</a></td><td>→ « liste.csv », nom pris dans l'attribut download. <b>Analyser</b> : un tableau de pseudos factices.</td></tr>
+    <tr><td><button type="button" onclick="location.href='/files/notes.txt'">Notes</button></td><td>→ « notes.txt » : l'adresse est lue dans le onclick du bouton, sans le cliquer.</td></tr>
+    <tr><td><button type="button" id="js">Télécharger l'indice</button></td><td>→ ligne « Télécharger l'indice » marquée <b>clic</b>, avec seulement <b>Montrer</b> : l'adresse n'existe qu'au clic (fichier fabriqué par JavaScript).</td></tr>
+    <tr><td><button type="button" onclick="document.getElementById('enonce').innerHTML='<a href=&quot;/files/tard.7z&quot;>tard.7z</a>'">Ouvrir l'énoncé</button><div id="enonce"></div></td><td>→ avant le clic : rien. Cliquer le bouton, laisser « Cette page » affichée : « tard.7z » apparaît tout seul en 3 s au plus, sans « Relire ».</td></tr>
+    <tr><td><button type="button" onclick="document.getElementById('jeton').innerHTML='<a href=&quot;/files/cd34/photo-jeton.png?token='+Date.now()+'&quot;>photo-jeton.png</a>'">Rouvrir l'énoncé</button><div id="jeton"></div></td><td>→ dans <b>Images</b> (pas dans Documents et autres fichiers). Chaque clic donne une nouvelle adresse (nouveau jeton). Cliquer trois ou quatre fois, en attendant 3 s entre deux clics : il doit toujours n'y avoir <b>qu'une seule</b> carte « photo-jeton.png », avec l'étiquette « ⬇ à télécharger » et la dernière adresse. Jamais une deuxième carte « image liée ».</td></tr>
+  </table>
+  <script>
+    document.getElementById('js').addEventListener('click', function () {
+      var b = new Blob(['Indice factice : le quai est le numero 7.\n'], { type: 'text/plain' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'indice.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  </script>
+</section>
+
+<!-- ===================================================== 19. GPX, KML ET CSV SUR LA CARTE -->
+<section id="fichiers-carte">
+  <h2>19. GPX, KML et CSV sur la carte</h2>
+  <p class="how">Les quatre fichiers sont inventés. Dans Uatu : onglet <b>Cette page</b> › <b>Documents et autres fichiers</b> › <b>Analyser</b> sur chacun. Un fichier de carte ouvre la <b>Carte</b> en grand, sur l'aperçu de l'import : rien n'est ajouté avant <b>Ajouter</b>. Les heures sont en UTC, avec l'heure du Mac à côté.</p>
+  <table class="geo" id="carte-fichiers">
+    <tr><th>Fichier</th><th>Attendu</th></tr>
+    <tr><td><a href="cartes/promenade.gpx">promenade.gpx</a></td><td>→ <b>Analyser</b> : la carte, 2 éléments (le point « Rendez-vous » et le tracé « Promenade du Louvre à Notre-Dame »). <b>Ajouter</b>, puis ouvrir le tracé : 1.69 km, 34 min, départ 13:02:10 UTC (14:02 à l'heure de Paris), 2 arrêts de 6 min 15 s et 3 min 30 s, une coupure de 9 min 05 s sur 211 m, et un profil d'altitude à survoler. Un clic sur une heure montre l'endroit.</td></tr>
+    <tr><td><a href="cartes/reperes.kml">reperes.kml</a></td><td>→ le point « Pont Neuf », la surface « Île de la Cité » et le tracé « Passage horodaté » (départ 14:00 UTC).</td></tr>
+    <tr><td><a href="cartes/lieux.csv">lieux.csv</a></td><td>→ deux points : « Tour Eiffel » et « Panthéon ».</td></tr>
+    <tr><td><a href="cartes/sans-position.csv">sans-position.csv</a></td><td>→ pas de coordonnées : la fiche <b>Exiftool</b> s'ouvre, pas la carte.</td></tr>
+    <tr><td><a href="cartes/prefixe-non-declare.gpx">prefixe-non-declare.gpx</a></td><td>→ GPX dont une balise de style utilise un préfixe jamais déclaré (cas réel rencontré par skg) : il doit quand même s'ouvrir. Aperçu « Tour du lac (test) », puis un tracé rose vif de 8 points, de 09:00:00 à 09:07:00 UTC le 20/12/2026.</td></tr>
+    <tr><td><a href="cartes/trajet-vitesses.gpx">trajet-vitesses.gpx</a></td><td>→ tracé « Marche, vélo, voiture (test) » : 7.64 km, 19 min. Dans sa fiche, bouton <b>Colorer selon la vitesse</b> (éteint au départ) : marche en jaune, vélo en rouge, voiture en violet foncé, légende 0 / 8 / 16 / 24 / 32 et + km/h. Le grand trait droit vers la Seine est un saut GPS voulu : il reste jaune, et la vitesse maximale affichée est 39.6 km/h. Souris sur le tracé, aussi dans la petite carte : vitesse et heure UTC à cet endroit.</td></tr>
+  </table>
+  <p class="how">À essayer aussi avec <span class="sel">promenade.gpx</span> : le télécharger (clic sur le lien), puis l'ouvrir par <b>Importer</b> tout en haut du panneau, et en le glissant sur le panneau. Même résultat que par Analyser.</p>
 </section>
 
 </main>
