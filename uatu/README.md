@@ -29,7 +29,7 @@
   <img src="docs/enquete/05-auteur-de-la-photo.gif" alt="Exiftool sur la photo d'une annonce : l'auteur et le copyright ressortent, un clic les ajoute au carnet" width="900">
 </p>
 
-<!-- VIDEO : glisser ici Uatu-presentation-github.mp4 dans l'éditeur de github.com (voir les étapes) -->
+https://github.com/user-attachments/assets/59c23d91-557d-48a3-82c9-228794f52fc0
 
 > À gauche la page analysée, à droite la fenêtre Uatu. L'enquête, les sites, les personnes et les sociétés sont inventés pour la démonstration.
 > Photos sous licence CC BY 2.0 : voir [les crédits](docs/CREDITS.md).
