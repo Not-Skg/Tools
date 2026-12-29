@@ -1,0 +1,33 @@
+# Met en ligne le dossier madrox/ sur https://madrox.not-skg.fr à chaque changement.
+name: Publier MADROX
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - madrox/**
+      - .github/workflows/madrox.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: madrox
+      - id: pages
+        uses: actions/deploy-pages@v5
