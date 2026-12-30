@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Not-Skg/Tools/releases"><img alt="Version" src="https://img.shields.io/badge/version-0.1.0-b884cf"></a>
+  <a href="https://github.com/Not-Skg/Tools/releases"><img alt="Version" src="https://img.shields.io/badge/version-0.2.0-b884cf"></a>
   <img alt="Page web" src="https://img.shields.io/badge/page%20web-rien%20à%20installer-54305f">
   <a href="../LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-54305f"></a>
 </p>
@@ -30,6 +30,7 @@
 1. Ouvrir [madrox.not-skg.fr](https://madrox.not-skg.fr), ou télécharger [index.html](index.html) et l'ouvrir dans un navigateur.
 2. Coller une adresse, puis Entrée. Bitcoin marche tout de suite.
 3. Pour Ethereum et les autres : bouton « Ma clé », avec une clé gratuite d'Etherscan ([comment la créer](https://docs.etherscan.io/set-up-your-api-key)).
+4. Pour Solana : même bouton, onglet « Solana », avec une clé gratuite de Helius ([créer un compte](https://dashboard.helius.dev)).
 
 Deux exemples, sur la page d'accueil, s'ouvrent sans clé ni connexion.
 
@@ -39,6 +40,7 @@ Deux exemples, sur la page d'accueil, s'ouvrent sans clé ni connexion.
 - **Wallets liés** : la carte se déplie depuis l'adresse de départ. Le petit « + » à côté d'un wallet continue la piste.
 - **Bruit à part** : un wallet très actif (échangeur, faucet, pool) est affiché en pointillés, mais pas suivi d'office.
 - **Fiches** : un clic sur un wallet ou une flèche montre les totaux, une frise chronologique et chaque transaction.
+- **Jetons Solana** : coller l'adresse d'un jeton (CA) donne son nom, son créateur et sa date de création, puis la carte part du créateur.
 - **NFT et transactions internes** : listés dans la fiche d'un wallet, avec l'image des NFT.
 - **Période** : choisir des dates estompe tout le reste.
 - **Mes repères** : noms, couleurs, formes, groupes et textes, sur un calque qui s'éteint d'un clic.
@@ -57,13 +59,14 @@ Deux exemples, sur la page d'accueil, s'ouvrent sans clé ni connexion.
 |---|---|---|
 | Bitcoin | mempool.space | aucune |
 | Ethereum, Polygon, Arbitrum, Linea | Etherscan | gratuite |
+| Solana | Helius | gratuite |
 | Réseaux de test : Sepolia, Hoodi, Amoy, Arbitrum Sepolia | Etherscan | gratuite |
 
 ## Vie privée
 
 - Pas de compte, pas de serveur, pas de traceur : MADROX est un seul fichier HTML, sans bibliothèque.
-- La clé et les enquêtes restent dans le navigateur. La clé n'est envoyée qu'à Etherscan, et n'est pas dans le fichier d'enquête.
-- mempool.space et Etherscan voient, eux, les adresses cherchées.
+- Les clés et les enquêtes restent dans le navigateur. Chaque clé n'est envoyée qu'à son service, et n'est pas dans le fichier d'enquête.
+- mempool.space, Etherscan et Helius voient, eux, les adresses cherchées.
 - Les images de NFT viennent de passerelles publiques. Si une image est sur un autre site, MADROX demande avant de l'afficher, car ce site verrait votre adresse IP.
 
 ## Licence
