@@ -6,7 +6,7 @@ Mes retours d'expérience et cheatsheets sont dans [Notes](https://github.com/No
 | Outil | Description | Plateforme | Version |
 |---|---|---|---|
 | <img src="uatu/extension/icons/icon-64.png" width="50" alt=""> [Uatu](uatu/) | Boîte à outils OSINT qui s'utilise en parallèle de Safari : analyse d'images, de sites et de sons, carte et carnet d'enquête. | Extension Safari, macOS (puce Apple) | [v0.2.0](https://github.com/Not-Skg/Tools/releases/tag/uatu-v0.2.0) |
-| <img src="madrox/icone.png" width="50" alt=""> [MADROX](madrox/) | Lecteur de blockchain pour les challenges OSINT. Il suffit d'une adresse pour voir les wallets liés et lire leurs messages sur un graphe. | Page web : [madrox.not-skg.fr](https://madrox.not-skg.fr) | v0.1.0 |
+| <img src="madrox/icone.png" width="50" alt=""> [MADROX](madrox/) | Lecteur de blockchain pour les challenges OSINT. Il suffit d'une adresse pour voir les wallets liés et lire leurs messages sur un graphe. | Page web : [madrox.not-skg.fr](https://madrox.not-skg.fr) | v0.2.0 |
 
 ## Organisation
 
